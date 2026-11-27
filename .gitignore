@@ -1,0 +1,23 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# OS / 에디터
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# 프론트엔드
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# 백엔드 (backend/.gitignore에도 있음)
+.gradle/
+build/
+
+# 로컬 Claude 설정 (개인 경로 포함)
+.claude/

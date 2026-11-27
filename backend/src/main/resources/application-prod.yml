@@ -1,0 +1,12 @@
+# 운영: 모든 비밀값은 환경변수로만 주입한다. 기본값을 두지 않아 누락 시 기동이 실패한다.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
