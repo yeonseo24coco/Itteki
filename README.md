@@ -1,11 +1,11 @@
-# VisaMate
+# Itteki
 
 한국인의 일본 체류(워킹홀리데이 → 취업 → 유학)를 신청부터 귀국까지 일정·서류·일본어 표현으로 지원하는 서비스입니다.
 
 ## 구조
 
 ```
-visamate/
+itteki/
 ├─ backend/    Spring Boot 4 (Java 17, Gradle) · REST API /api/v1
 ├─ frontend/   pnpm workspace
 │  ├─ apps/web          React + TypeScript (Vite)

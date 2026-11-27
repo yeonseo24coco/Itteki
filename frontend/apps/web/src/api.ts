@@ -1,4 +1,4 @@
-import { createApiClient, refresh as refreshApi, type TokenResponse } from '@visamate/shared'
+import { createApiClient, refresh as refreshApi, type TokenResponse } from '@itteki/shared'
 
 // 액세스 토큰은 메모리에만 둔다 (localStorage에 두지 않음: XSS로 읽히지 않도록).
 // 새로고침하면 사라지므로, 앱 시작 시 httpOnly 쿠키로 refresh를 한 번 시도해 세션을 복구한다.

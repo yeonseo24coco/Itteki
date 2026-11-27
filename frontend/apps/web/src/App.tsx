@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getMe, logout, type UserResponse } from '@visamate/shared'
+import { getMe, logout, type UserResponse } from '@itteki/shared'
 import { api, refreshSession, setSession } from './api'
 import { AuthPanel } from './AuthPanel'
 
@@ -28,7 +28,7 @@ function App() {
 
   return (
     <main>
-      <h1>VisaMate</h1>
+      <h1>Itteki</h1>
       <p>일본 워킹홀리데이·취업·유학 준비를 날짜 몇 개로 정리합니다.</p>
 
       {session.kind === 'loading' && <p>불러오는 중…</p>}

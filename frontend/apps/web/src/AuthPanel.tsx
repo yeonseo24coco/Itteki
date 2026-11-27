@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ApiError, login, signup, type TokenResponse } from '@visamate/shared'
+import { ApiError, login, signup, type TokenResponse } from '@itteki/shared'
 import { api, setSession } from './api'
 
 interface Props {

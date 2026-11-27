@@ -2,14 +2,14 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: visamate-mysql
+    container_name: itteki-mysql
     ports:
       - "${DB_PORT:-3306}:3306"
     environment:
-      MYSQL_DATABASE: ${DB_NAME:-visamate}
-      MYSQL_USER: ${DB_USERNAME:-visamate}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-visamate-local}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-visamate-root-local}
+      MYSQL_DATABASE: ${DB_NAME:-itteki}
+      MYSQL_USER: ${DB_USERNAME:-itteki}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-itteki-local}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-itteki-root-local}
       TZ: Asia/Seoul
     command:
       - --character-set-server=utf8mb4

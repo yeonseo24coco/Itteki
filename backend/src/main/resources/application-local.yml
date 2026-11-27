@@ -2,16 +2,16 @@
 # 값은 루트 .env(커밋 금지)에서 읽고, 없으면 compose 기본값을 쓴다.
 spring:
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:visamate}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: ${DB_USERNAME:visamate}
-    password: ${DB_PASSWORD:visamate-local}
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:itteki}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME:itteki}
+    password: ${DB_PASSWORD:itteki-local}
   jpa:
     properties:
       hibernate:
         format_sql: true
     show-sql: true
 
-visamate:
+itteki:
   jwt:
     # 로컬 전용 기본값. 운영에서는 절대 쓰지 않는다 (prod는 JWT_SECRET 필수).
     secret: ${JWT_SECRET:local-dev-only-secret-change-me-0123456789}
