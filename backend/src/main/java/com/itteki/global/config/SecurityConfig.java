@@ -35,7 +35,9 @@ public class SecurityConfig {
 			"/api/v1/auth/refresh",
 			"/api/v1/auth/logout",
 			"/actuator/health",
+			"/v3/api-docs",
 			"/v3/api-docs/**",
+			"/v3/api-docs.yaml",
 			"/swagger-ui/**",
 			"/swagger-ui.html"
 	};

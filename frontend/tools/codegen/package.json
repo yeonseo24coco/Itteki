@@ -1,0 +1,13 @@
+{
+  "name": "@itteki/codegen",
+  "private": true,
+  "version": "0.0.0",
+  "description": "OpenAPI 스펙(packages/shared/openapi)으로 TS 타입을 생성한다. openapi-typescript가 TS 5 컴파일러 API를 써서 별도 패키지로 분리.",
+  "scripts": {
+    "gen:api": "openapi-typescript ../../packages/shared/openapi/openapi.yaml -o ../../packages/shared/src/generated/schema.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.0"
+  }
+}

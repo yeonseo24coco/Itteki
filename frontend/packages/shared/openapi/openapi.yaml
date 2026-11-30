@@ -1,0 +1,278 @@
+openapi: 3.1.0
+info:
+  title: Itteki API
+  version: v1
+servers:
+- url: /
+security:
+- bearerAuth: []
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      parameters:
+      - in: header
+        name: X-Client-Type
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTokenResponse"
+          description: OK
+      tags:
+      - auth-api-controller
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      parameters:
+      - in: cookie
+        name: refresh_token
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoid"
+          description: OK
+      tags:
+      - auth-api-controller
+  /api/v1/auth/refresh:
+    post:
+      operationId: refresh
+      parameters:
+      - in: cookie
+        name: refresh_token
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: X-Client-Type
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTokenResponse"
+          description: OK
+      tags:
+      - auth-api-controller
+  /api/v1/auth/signup:
+    post:
+      operationId: signup
+      parameters:
+      - in: header
+        name: X-Client-Type
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseTokenResponse"
+          description: Created
+      tags:
+      - auth-api-controller
+  /api/v1/health:
+    get:
+      operationId: health
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseHealthResponse"
+          description: OK
+      tags:
+      - health-api-controller
+  /api/v1/users/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseUserResponse"
+          description: OK
+      tags:
+      - user-api-controller
+components:
+  schemas:
+    ApiResponseHealthResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/HealthResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        success:
+          type: boolean
+    ApiResponseTokenResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/TokenResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        success:
+          type: boolean
+    ApiResponseUserResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/UserResponse"
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        success:
+          type: boolean
+    ApiResponseVoid:
+      type: object
+      properties:
+        data: {}
+        error:
+          $ref: "#/components/schemas/ErrorBody"
+        success:
+          type: boolean
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+    HealthResponse:
+      type: object
+      properties:
+        serverTime:
+          type: string
+        status:
+          type: string
+      required:
+      - serverTime
+      - status
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+    SignupRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          minLength: 0
+        nickname:
+          type: string
+          maxLength: 20
+          minLength: 0
+        password:
+          type: string
+          maxLength: 64
+          minLength: 8
+      required:
+      - email
+      - nickname
+      - password
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+          format: int64
+          description: 액세스 토큰 유효기간(초)
+        refreshToken:
+          type:
+          - string
+          - "null"
+          description: 앱에서만 채워짐. 웹은 httpOnly 쿠키
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        user:
+          $ref: "#/components/schemas/UserResponse"
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
+      - tokenType
+      - user
+    UserResponse:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: integer
+          format: int64
+        nickname:
+          type: string
+        role:
+          type: string
+          enum:
+          - USER
+          - ADMIN
+      required:
+      - email
+      - id
+      - nickname
+      - role
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http

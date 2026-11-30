@@ -19,6 +19,12 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew test --console=plain
+      # API를 바꿨는데 스펙 파일을 다시 내보내지 않았으면 실패
+      - name: OpenAPI 스펙 최신 여부 확인
+        run: |
+          ./gradlew openApiSpec --console=plain
+          git diff --exit-code -- ../frontend/packages/shared/openapi \
+            || (echo "::error::OpenAPI 스펙이 코드와 다릅니다. backend에서 ./gradlew openApiSpec 을 실행해 커밋하세요." && exit 1)
 
   frontend:
     runs-on: ubuntu-latest
@@ -36,6 +42,12 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # 스펙은 바뀌었는데 TS 타입을 다시 생성하지 않았으면 실패
+      - name: 생성된 API 타입 최신 여부 확인
+        run: |
+          pnpm gen:api
+          git diff --exit-code -- packages/shared/src/generated \
+            || (echo "::error::생성된 타입이 스펙과 다릅니다. frontend에서 pnpm gen:api 를 실행해 커밋하세요." && exit 1)
       - run: pnpm -r typecheck
       - run: pnpm -r lint
       - run: pnpm -r build

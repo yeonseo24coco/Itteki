@@ -1,32 +1,5 @@
 import type { ApiClient } from './api';
-
-export interface UserResponse {
-  id: number;
-  email: string;
-  nickname: string;
-  role: 'USER' | 'ADMIN';
-}
-
-export interface TokenResponse {
-  accessToken: string;
-  tokenType: 'Bearer';
-  /** 액세스 토큰 유효기간(초) */
-  expiresIn: number;
-  /** 앱(mobile)에서만 채워진다. 웹은 httpOnly 쿠키로 받는다. */
-  refreshToken: string | null;
-  user: UserResponse;
-}
-
-export interface SignupRequest {
-  email: string;
-  password: string;
-  nickname: string;
-}
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+import type { LoginRequest, SignupRequest, TokenResponse, UserResponse } from './types';
 
 // 인증 API는 401이어도 재발급-재시도를 하지 않는다 (무한 루프 방지).
 const noRetry = { retryOnUnauthorized: false } as const;

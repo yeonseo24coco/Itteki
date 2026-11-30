@@ -46,6 +46,18 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+// OpenAPI 스펙을 프론트엔드 shared 패키지로 내보낸다. 이후 frontend에서 pnpm gen:api 로 TS 타입 생성.
+tasks.register('openApiSpec', Test) {
+	group = 'documentation'
+	description = 'OpenAPI 스펙을 frontend/packages/shared/openapi/openapi.yaml 로 내보낸다.'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform()
+	filter { includeTestsMatching 'com.itteki.global.OpenApiSpecExportTest' }
+	systemProperty 'openapi.out', rootProject.file('../frontend/packages/shared/openapi/openapi.yaml').absolutePath
+	outputs.upToDateWhen { false }
+}
+
 // 로컬 개발 실행은 항상 local 프로필. 운영 jar에는 영향 없음 (운영은 SPRING_PROFILES_ACTIVE=prod).
 tasks.named('bootRun') {
 	systemProperty 'spring.profiles.active', System.getenv('SPRING_PROFILES_ACTIVE') ?: 'local'
