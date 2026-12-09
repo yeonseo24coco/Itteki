@@ -1,0 +1,150 @@
+# VisaMate 🇯🇵
+
+> 일본 비자(워킹홀리데이·유학·취업 등)를 준비하는 한국인을 위한 **신청 → 출국 → 정착 → 귀국** 올인원 도우미.
+> 비자를 등록하면 **할 일·서류·마감일**을 자동으로 만들어 주고, AI 도우미와 커뮤니티가 함께합니다.
+
+![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-150%20passing-brightgreen)
+
+![VisaMate 홈](docs/images/landing.jpg)
+
+## 화면
+
+| 홈 (D-day · 이번 주 할 일 · 오늘의 일본어) | 타임라인 · 서류 체크리스트 |
+|---|---|
+| ![홈](docs/images/home.jpg) | ![타임라인](docs/images/timeline.jpg) |
+
+| 상황별 일본어 표현 | AI 비자 Q&A (근거 문서 + 출처) |
+|---|---|
+| ![일본어 표현](docs/images/phrases.jpg) | ![AI Q&A](docs/images/ai-qna.jpg) |
+
+| 커뮤니티 | 관리자 대시보드 |
+|---|---|
+| ![커뮤니티](docs/images/community.jpg) | ![관리자 대시보드](docs/images/admin-dashboard.jpg) |
+
+> 화면의 데이터(비자 규칙·서류·표현·문서·뉴스)는 **개발용 샘플**입니다. 아래 [현재 상태](#현재-상태와-한계)를 참고하세요.
+
+## 주요 기능
+
+**내 비자 준비**
+- **비자 등록 → 할 일 자동 생성**: 비자 종류와 출국일 등 기준일만 입력하면 단계별 할 일과 마감일이 만들어집니다. 기준일을 바꾸면 미완료 할 일의 마감일이 다시 계산됩니다.
+- **서류 체크리스트**: 서류별 준비 상태·발급일·**유효기간 경고**, 병역·거주지 같은 프로필에 맞는 서류만 표시(프로필이 바뀌면 자동 반영).
+- **마감 알림**: 마감 7일 전·하루 전·지남, 서류 유효기간 임박을 홈페이지 알림(종 아이콘)으로 안내합니다.
+- **일본어 표현·꿀팁**: 구청·은행·휴대폰 등 상황별 표현 카드(읽기·듣기·즐겨찾기)와 할 일별 꿀팁.
+
+**AI 도우미** (Claude Haiku 5.5)
+- **비자 Q&A**: 등록된 공식 문서만 근거로 답하고 출처를 함께 보여 줍니다. 근거가 없으면 모른다고 답합니다.
+- **이유서·계획서 첨삭**, **상황별 일본어 문장 만들기**.
+
+**커뮤니티**: 게시글·댓글·좋아요·신고. 신고가 3건 쌓이면 자동 숨김, 신고된 글은 AI가 판별을 요약해 관리자에게 보여 줍니다.
+
+**관리자 콘솔**: 대시보드(가입자·AI 사용량·추정 비용), 신고 처리, 공식 문서·비자 규칙(할 일·서류·접수 기간·공관) 편집, **기존 사용자에게 수동 반영**(영향 미리보기), 변경 이력.
+
+**홈 화면**: D-day, 이번 주 할 일, 오늘의 일본어, 한·일 뉴스(네이버 뉴스 검색 API), 엔화 환율(한국수출입은행), 커뮤니티 인기글.
+
+## 설계 포인트
+
+- **비자 종류는 코드가 아니라 데이터**입니다. `VisaType` + 템플릿(단계·할 일·서류)으로 워킹홀리데이, 유학 등을 같은 코드로 지원합니다.
+- **날짜·기한 계산은 Java 규칙 로직**(`DueDateCalculator`)이 하고, LLM은 설명·첨삭·생성만 합니다.
+- **공통 규칙(`*Template`)과 사용자 데이터(`User*`)를 분리**해, 규칙을 고쳐도 기존 사용자에게는 관리자가 확인한 뒤에만 반영합니다.
+- **JPA 활용**: 애그리거트(cascade·orphanRemoval), 임베디드 값 타입, `@MapsId` 1:1, fetch join/`@EntityGraph`로 N+1 제거, 변경 감지, 벌크 쿼리, 값 타입 컬렉션.
+- **모듈 간 의존은 단방향**으로 유지하고, 모듈을 가로지르는 반응(프로필 변경 → 서류·공관 동기화, 일정 변경 → 알림 갱신, 신고 → AI 판별)은 **Spring 이벤트**로 연결합니다.
+
+```mermaid
+flowchart LR
+    B[브라우저<br/>React SPA] -->|REST · JWT| C[Controller<br/>/api/**]
+    C --> S[Service<br/>도메인 로직]
+    S --> R[Repository<br/>Spring Data JPA]
+    R --> D[(MySQL 8<br/>H2 로컬·테스트)]
+    S -. 이벤트 .-> S
+    S --> AI[ai 모듈<br/>Claude Haiku 5.5]
+    S --> H[home 모듈<br/>네이버 뉴스 · 수출입은행]
+    SCH[[@Scheduled<br/>알림 생성 · 캐시 갱신]] --> S
+```
+
+## 기술 스택
+
+| 구분 | 사용 기술 |
+|---|---|
+| 백엔드 | Java 17, Spring Boot 3.5, Spring Data JPA(Hibernate), Spring Security(OAuth2 Resource Server) |
+| 프론트엔드 | React 19, TypeScript, Vite, React Router 7 |
+| DB | MySQL 8(운영), H2(로컬·테스트) |
+| 인증 | JWT(HS256) — access 15분(메모리) + refresh 14일(httpOnly 쿠키, 회전·재사용 감지) |
+| AI | Claude Haiku 5.5, 공식 `anthropic-java` SDK (`ai` 패키지 안에서만 호출) |
+| 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 150개 |
+| 빌드 | Gradle 8 (Wrapper 포함) |
+
+## 빠른 시작
+
+**필요**: JDK 17+, Node.js 20+
+
+```bash
+# 1) 백엔드 — local 프로필, H2 인메모리 DB (설정 없이 바로 실행)
+./gradlew bootRun
+
+# 2) 프론트엔드 — Vite가 /api 를 8080으로 프록시
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+```
+
+- 서버가 뜨면 **데모 계정**(`demo@visamate.test`, 관리자 `admin@visamate.test`)과 샘플 데이터가 자동으로 만들어집니다. 비밀번호는 저장소에 없고, 서버를 켤 때마다 무작위로 만들어 **콘솔 로그에만** 출력됩니다(`Local demo account ready: ...`). 고정하려면 `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` 환경변수를 지정하세요.
+- 외부 API 키 없이도 동작합니다 — AI는 **가짜 응답 모드**, 뉴스·환율은 **샘플 표시**입니다.
+
+```bash
+./gradlew test                       # 백엔드 테스트 150개
+cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
+```
+
+**배포 빌드**(React 결과물을 jar에 포함): `cd frontend && npm run build` → `./gradlew bootJar`
+
+## 환경변수
+
+전체 목록과 설명은 [`.env.example`](.env.example)을 참고하세요. 실제 값은 저장소에 올리지 않습니다.
+
+| 변수 | 용도 | 없을 때 |
+|---|---|---|
+| `JWT_SECRET` | JWT 서명 키(Base64, 32바이트 이상) | 로컬: 임시 키 자동 생성 / **운영: 기동 실패** |
+| `ANTHROPIC_API_KEY`, `VISAMATE_AI_MODE=anthropic` | 실제 Claude 호출 | 로컬은 가짜 응답 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 홈 뉴스 | `[샘플]` 뉴스 |
+| `EXIM_AUTH_KEY` | 엔화 환율 | 샘플 환율 |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | 운영 MySQL | 로컬은 H2 |
+| `ADMIN_EMAIL` | 운영 최초 관리자 승격(가입된 계정) | — |
+| `ALLOWED_ORIGINS` | 다른 출처에서 프론트를 서비스할 때만 | 같은 출처 |
+
+## 보안과 비용 설계
+
+- **JWT 무상태 인증**: access token은 JS 메모리에만 두어 XSS로 탈취하기 어렵고, refresh token은 httpOnly 쿠키 + DB에는 해시만 저장하며 사용할 때마다 회전합니다. 이미 쓴 refresh가 다시 오면 탈취로 보고 그 계열 전체를 폐기합니다.
+- **쿠키를 쓰는 인증 엔드포인트**는 `SameSite=Strict` + `Origin` 검사로 CSRF를 막고, CSP·`X-Content-Type-Options` 등 보안 헤더를 적용합니다.
+- **비밀번호 변경** 시 다른 기기를 로그아웃시키고, **회원 탈퇴**는 개인정보를 익명화합니다.
+- **AI 비용 통제**: 로컬·테스트는 가짜 LLM(호출 0회), 사용자별 일일 호출 한도, 낮은 effort와 짧은 `max_tokens`, 프롬프트 캐싱, 같은 요청의 DB 캐시, 호출마다 토큰·시간 기록(`AiCallLog`). 신고 판별은 신고된 글에만 대상당 1회 호출합니다.
+- **AI 입력은 데이터로만** 취급하고(프롬프트 주입 방어), 응답은 텍스트로만 렌더링합니다. 비밀 값(키·비밀번호)은 저장소에 두지 않습니다.
+
+## 프로젝트 구조
+
+```
+visamate/
+├─ src/main/java/com/visamate/
+│  ├─ global/      설정·예외·공통 응답·보안(JWT)·초기 데이터(local 전용)
+│  ├─ user/ visa/ task/ document/ phrase/ tip/        핵심 도메인
+│  ├─ notification/ community/ source/ admin/          알림·커뮤니티·공식 문서·관리자
+│  ├─ ai/          Claude 연동(에이전트·프롬프트·호출 기록·비용 통제)
+│  └─ home/        홈 화면 조합 + 외부 연동(뉴스·환율)
+├─ src/main/resources/   설정(application*.yml), AI 프롬프트(prompts/*.txt)
+├─ src/test/java/        통합·단위 테스트
+├─ frontend/             React 앱 (api/ · pages/ · components/ · auth/)
+└─ docs/                 ERD, 개발 노트, 화면 캡처
+```
+
+각 도메인은 `controller / service / repository / entity / dto` 5개 레이어로 통일합니다.
+
+## 현재 상태와 한계
+
+- ⚠️ **비자 규칙(할 일 기한)·서류 목록·공식 문서·일본어 표현·꿀팁은 모두 `[샘플]` 예시 데이터입니다.** 실제 서비스 전에 대사관·출입국재류관리청 등 공식 자료로 검증해 관리자 콘솔에서 교체해야 합니다.
+- 실제 AI 호출·뉴스·환율은 키를 설정하기 전까지 가짜/샘플 모드입니다.
+- 알림은 홈페이지(인앱) 알림만 구현했고, 메일 발송은 채널 구조만 열어 두었습니다.
+- 파일 업로드(서류 스캔본), 배포 파이프라인(Docker·CI)은 아직 없습니다.
+
+## 문서
+
+- [ERD와 설계 결정](docs/ERD.md)
+- [개발 노트](docs/DEVELOPMENT.md) — 인증·AI·커뮤니티·홈·관리자 상세 규칙과 API 표

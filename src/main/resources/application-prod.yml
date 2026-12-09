@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  sql:
+    init:
+      mode: never
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  # 리버스 프록시(TLS 종료) 뒤에서 X-Forwarded-* 로 실제 scheme·host를 인식한다 (Origin 검사·Secure 쿠키)
+  forward-headers-strategy: native
+
+visamate:
+  ai:
+    mode: ${VISAMATE_AI_MODE:anthropic}   # ANTHROPIC_API_KEY 필요. 없으면 AI 요청은 503 AI_UNAVAILABLE
+  security:
+    allowed-origins: ${ALLOWED_ORIGINS:}
+    hsts: true
+    jwt:
+      secret: ${JWT_SECRET}   # 필수. 없으면 기동 실패
+    refresh-cookie:
+      secure: true

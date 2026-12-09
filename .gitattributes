@@ -1,0 +1,9 @@
+# 줄바꿈을 저장소에서 통일한다. (Windows에서 작업해도 리눅스 CI·서버에서 스크립트가 깨지지 않게)
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# 바이너리
+*.jpg binary
+*.png binary
+*.jar binary

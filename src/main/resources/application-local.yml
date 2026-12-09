@@ -1,0 +1,35 @@
+# 로컬 개발: DB_URL 환경변수가 없으면 H2 인메모리로 실행된다.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:visamate;MODE=MySQL;DATABASE_TO_LOWER=TRUE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  sql:
+    init:
+      mode: never   # M2에서 data/*.sql 작성 후 always 로 변경
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+visamate:
+  security:
+    # 개발 프런트(Vite 5173). vite 프록시 단축형은 changeOrigin=true라 백엔드가 받는 Host가 localhost:8080이 되어
+    # 브라우저 Origin(5173)과 "같은 출처"로 판정되지 않으므로 명시한다. ALLOWED_ORIGINS로 덮어쓸 수 있다.
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+    jwt:
+      # 비어 있으면 기동 시 임시 키를 생성한다 (재시작하면 로그인이 풀림). 고정하려면 JWT_SECRET 설정. 키 실값은 저장소에 두지 않는다.
+      secret: ${JWT_SECRET:}
+    refresh-cookie:
+      secure: false   # http://localhost 개발용. 운영(https)은 true

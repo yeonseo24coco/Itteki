@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: visamate
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 100
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  # 에러 응답에 예외 메시지·스택트레이스·바인딩 오류를 노출하지 않는다 (Boot 기본값을 명시)
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+    whitelabel:
+      enabled: false
+
+visamate:
+  ai:
+    # fake: API 호출 없이 가짜 응답 (local·test 기본) / anthropic: Claude API (prod 기본)
+    # API 키는 여기 두지 않는다. anthropic 모드는 ANTHROPIC_API_KEY 환경변수(또는 SDK 기본 자격 증명)만 쓴다.
+    mode: ${VISAMATE_AI_MODE:fake}
+    model: ${VISAMATE_AI_MODEL:claude-haiku-5-5}
+    effort: low                 # Haiku 5.5 기본은 medium → 비용 절감을 위해 low 명시
+    daily-limit-per-user: 20    # 사용자별 하루(Asia/Seoul) 호출 수. 문장 생성 캐시 적중은 차감 안 함
+    timeout-seconds: 30         # 재시도는 SDK 기본(2회)
+    max-tokens:                 # thinking 포함 응답 상한
+      qna: 800
+      writing: 1500
+      phrase: 400
+      moderation: 300
+    moderation-daily-limit: 200 # 신고 판별(시스템 호출) 하루 상한. 넘으면 판별 없이 건너뜀
+    pricing:                    # 관리자 통계 예상 비용 (USD/100만 토큰, Haiku 5.5 ≤100K 프롬프트 요율)
+      input-per-mtok: 0.10
+      output-per-mtok: 0.50
+      cache-read-per-mtok: 0.01   # 입력의 0.1x
+      cache-write-per-mtok: 0.125 # 5분 캐시 쓰기 1.25x
+    qna:
+      source-char-budget: 6000  # Q&A 근거 문서 첨부 글자 수 합계 상한
+      max-sources: 5
+  home:
+    # 홈 화면 외부 연동. 키는 환경변수로만 넣는다 (여기에 값을 쓰지 않는다).
+    # 키가 비어 있거나 enabled=false면 외부를 부르지 않고 샘플(sample=true)을 돌려준다 (AI fake 모드와 같은 방식).
+    news:                       # 네이버 뉴스 검색 API
+      enabled: true
+      client-id: ${NAVER_CLIENT_ID:}
+      client-secret: ${NAVER_CLIENT_SECRET:}
+      keywords:
+        - 일본 비자
+        - 워킹홀리데이 일본
+        - 일본 입국
+        - 엔화 환율
+      display-per-keyword: 10   # 키워드당 요청 건수 (API display, 최대 100)
+      max-items: 6
+      cache-ttl: 30m            # 이 시간 안에는 외부를 다시 부르지 않는다 (서버 메모리 캐시)
+      failure-retry: 5m         # 갱신 실패 뒤 다시 시도하기까지 (그동안은 이전 캐시)
+      timeout: 4s               # 연결·응답 타임아웃 (각각)
+    exchange:                   # 한국수출입은행 현재환율 API
+      enabled: true
+      auth-key: ${EXIM_AUTH_KEY:}
+      max-lookback-days: 7      # 주말·공휴일·11시 이전엔 빈 응답 → 최대 7일 전까지 거슬러 조회
+      cache-ttl: 6h
+      failure-retry: 10m
+      timeout: 4s
+  upload:
+    dir: ${UPLOAD_DIR:./uploads}
+  security:
+    # CORS·Origin 검사에서 허용할 출처 (쉼표 구분, 와일드카드 금지). 비우면 CORS 비활성(같은 출처만).
+    # 개발은 Vite 프록시로 같은 출처라 비워 둔다. 프런트를 다른 도메인에서 띄울 때만 설정.
+    allowed-origins: ${ALLOWED_ORIGINS:}
+    hsts: false
+    # 최초 관리자: ADMIN이 한 명도 없을 때만, 이 이메일로 가입된 계정을 시작 시 ADMIN으로 승격 (AdminBootstrap)
+    bootstrap-admin-email: ${ADMIN_EMAIL:}
+    jwt:
+      # Base64 인코딩된 256bit(32바이트) 이상의 HS256 키. 값이 없으면 기동 실패 (local 프로필만 개발용 기본값 있음)
+      secret: ${JWT_SECRET:}
+      issuer: visamate
+      access-token-ttl: 15m
+      refresh-token-ttl: 14d
+    refresh-cookie:
+      secure: true
