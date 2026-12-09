@@ -17,7 +17,8 @@ class DueDateCalculatorTest {
             LocalDate.of(2027, 3, 1),   // 출국일
             LocalDate.of(2027, 3, 1),   // 입국일
             null,                       // 전입일 미정
-            LocalDate.of(2028, 3, 1)    // 재류기간 만료일
+            LocalDate.of(2028, 3, 1),   // 재류기간 만료일
+            LocalDate.of(2027, 4, 1)    // 입사일
     );
 
     @Test
@@ -57,8 +58,17 @@ class DueDateCalculatorTest {
     @Test
     @DisplayName("윤년 2월 29일을 지나는 계산")
     void leapYear() {
-        BaseDates leap = new BaseDates(LocalDate.of(2028, 3, 1), null, null, null);
+        BaseDates leap = new BaseDates(LocalDate.of(2028, 3, 1), null, null, null, null);
         assertThat(calculator.calculate(BaseDateType.DEPARTURE, -1, leap))
                 .isEqualTo(LocalDate.of(2028, 2, 29));
+    }
+
+    @Test
+    @DisplayName("입사일 기준: 입사 14일 후·입사 60일 전·입사 당일, 입사일 미정이면 null")
+    void startDate() {
+        assertThat(calculator.calculate(BaseDateType.START_DATE, 14, dates)).isEqualTo(LocalDate.of(2027, 4, 15));
+        assertThat(calculator.calculate(BaseDateType.START_DATE, -60, dates)).isEqualTo(LocalDate.of(2027, 1, 31));
+        assertThat(calculator.calculate(BaseDateType.START_DATE, 0, dates)).isEqualTo(LocalDate.of(2027, 4, 1));
+        assertThat(calculator.calculate(BaseDateType.START_DATE, 7, BaseDates.empty())).isNull();
     }
 }

@@ -33,8 +33,11 @@ public class BaseDates {
     @Column(name = "residence_expiry_date")
     private LocalDate residenceExpiryDate;
 
+    @Column(name = "start_date")
+    private LocalDate startDate;
+
     public static BaseDates empty() {
-        return new BaseDates(null, null, null, null);
+        return new BaseDates(null, null, null, null, null);
     }
 
     public LocalDate get(BaseDateType type) {
@@ -42,6 +45,7 @@ public class BaseDates {
             case DEPARTURE -> departureDate;
             case ENTRY -> entryDate;
             case MOVE_IN -> moveInDate;
+            case START_DATE -> startDate;
             case RESIDENCE_EXPIRY -> residenceExpiryDate;
         };
     }

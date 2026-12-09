@@ -25,6 +25,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -51,6 +55,9 @@ public class DemoAccountLoader {
     private static final String DEMO_NICKNAME = "데모";
     public static final String ADMIN_EMAIL = "admin@visamate.test";
     private static final String ADMIN_NICKNAME = "운영자";
+
+    /** 프로젝트 루트(서버 실행 위치)에 생기는 로컬 파일. .gitignore 대상 */
+    static final String CREDENTIALS_FILE = ".demo-credentials.local";
 
     private static final String PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -82,7 +89,7 @@ public class DemoAccountLoader {
         LocalDate today = LocalDate.now(clock);
         visaTypeRepository.findByCode("JP_WORKING_HOLIDAY").ifPresent(wh -> userVisaService.register(user.id(),
                 new UserVisaCreateRequest(wh.getId(),
-                        new BaseDatesRequest(today.plusDays(97), today.plusDays(97), null, null))));
+                        new BaseDatesRequest(today.plusDays(97), today.plusDays(97), null, null, null))));
         logCredentials("demo", DEMO_EMAIL, userPassword, configuredUserPassword);
 
         String adminPassword = passwordOrRandom(configuredAdminPassword);
@@ -94,6 +101,7 @@ public class DemoAccountLoader {
         }
         userService.grantAdmin(admin.id());
         logCredentials("admin", ADMIN_EMAIL, adminPassword, configuredAdminPassword);
+        writeCredentialsFile(userPassword, adminPassword);
 
         createSamplePosts(new Viewer(user.id(), false), new Viewer(admin.id(), true));
     }
@@ -116,6 +124,25 @@ public class DemoAccountLoader {
     }
 
     /** 무작위로 만든 비밀번호는 이 로컬 콘솔에만 한 번 보여 준다. 환경변수로 정한 값은 출력하지 않는다. */
+    /**
+     * 시험해 볼 수 있도록 이번 실행의 데모 계정 정보를 로컬 파일에 적어 둔다 (서버를 켤 때마다 덮어씀).
+     * 이 파일은 .gitignore 대상이라 저장소에 올라가지 않는다. local 프로필 전용.
+     */
+    private void writeCredentialsFile(String userPassword, String adminPassword) {
+        String content = "VisaMate 로컬 데모 계정 — 서버를 켤 때마다 새로 만들어집니다. (git에 올라가지 않는 파일)\n\n"
+                + "[일반 사용자]  " + DEMO_EMAIL + "  /  " + shown(userPassword, configuredUserPassword) + "\n"
+                + "[관리자]       " + ADMIN_EMAIL + "  /  " + shown(adminPassword, configuredAdminPassword) + "\n";
+        try {
+            Files.writeString(Path.of(CREDENTIALS_FILE), content, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            log.warn("Could not write {}: {}", CREDENTIALS_FILE, e.getMessage());
+        }
+    }
+
+    private static String shown(String password, String configured) {
+        return configured != null && !configured.isBlank() ? "(환경변수로 정한 값)" : password;
+    }
+
     private static void logCredentials(String kind, String email, String password, String configured) {
         if (configured != null && !configured.isBlank()) {
             log.info("Local {} account ready: {} (password from environment variable)", kind, email);

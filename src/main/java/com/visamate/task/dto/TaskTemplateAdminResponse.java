@@ -16,6 +16,8 @@ public record TaskTemplateAdminResponse(
         String baseDateLabel,
         Integer offsetDays,
         int sortOrder,
+        boolean dueRuleOfficial,
+        String sourceUrl,
         boolean active,
         long userTaskCount,
         List<AdminDocumentResponse> documents
@@ -27,6 +29,6 @@ public record TaskTemplateAdminResponse(
         return new TaskTemplateAdminResponse(template.getId(), template.getStage().getId(),
                 template.getStage().getName(), template.getTitle(), template.getDescription(), type,
                 type == null ? null : type.getLabel(), template.getOffsetDays(), template.getSortOrder(),
-                template.isActive(), userTaskCount, documents);
+                template.isDueRuleOfficial(), template.getSourceUrl(), template.isActive(), userTaskCount, documents);
     }
 }

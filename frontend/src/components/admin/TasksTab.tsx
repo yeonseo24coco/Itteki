@@ -21,6 +21,7 @@ import {
   type TaskTemplate,
 } from '../../api/admin';
 import { PlusIcon } from '../Icons';
+import { DueRuleBadge, SourceLink, safeUrl } from '../DueRuleBadge';
 import { ActiveBadge, AdminDialog, Field, FormDialog, adminErrorMessage, isBlank } from './AdminUi';
 
 /** 기한 규칙을 사람이 읽는 문장으로 */
@@ -54,17 +55,23 @@ function TaskDialog({
   const [direction, setDirection] = useState<'before' | 'after'>(task?.offsetDays != null && task.offsetDays > 0 ? 'after' : 'before');
   const [days, setDays] = useState(task?.offsetDays != null ? String(Math.abs(task.offsetDays)) : '');
   const [sortOrder, setSortOrder] = useState(String(task?.sortOrder ?? 0));
+  const [official, setOfficial] = useState(task?.dueRuleOfficial ?? false);
+  const [sourceUrl, setSourceUrl] = useState(task?.sourceUrl ?? '');
 
   const dirty = task
-    ? stageId !== String(task.stageId) ||
+    ? official !== (task.dueRuleOfficial ?? false) ||
+      sourceUrl !== (task.sourceUrl ?? '') ||
+      stageId !== String(task.stageId) ||
       title !== task.title ||
       description !== (task.description ?? '') ||
       baseType !== (task.baseDateType ?? '') ||
       (baseType !== '' && (days !== String(Math.abs(task.offsetDays ?? 0)) || direction !== ((task.offsetDays ?? 0) > 0 ? 'after' : 'before'))) ||
       sortOrder !== String(task.sortOrder)
-    : !isBlank(title) || !isBlank(description) || baseType !== '';
+    : !isBlank(title) || !isBlank(description) || baseType !== '' || official || !isBlank(sourceUrl);
   const daysBad = baseType !== '' && (days === '' || !Number.isInteger(Number(days)) || Number(days) < 0);
-  const invalid = !stageId || isBlank(title) || daysBad || sortOrder === '' || !Number.isInteger(Number(sortOrder));
+  const urlBad = !isBlank(sourceUrl) && safeUrl(sourceUrl.trim()) === null;
+  const officialNoRule = official && (baseType === '' || days === '' || daysBad);
+  const invalid = urlBad || officialNoRule || !stageId || isBlank(title) || daysBad || sortOrder === '' || !Number.isInteger(Number(sortOrder));
 
   return (
     <FormDialog
@@ -82,6 +89,8 @@ function TaskDialog({
           ...(description.trim() ? { description: description.trim() } : {}),
           // 기준일과 일수는 둘 다 있거나 둘 다 없어야 한다
           ...(baseType !== '' ? { baseDateType: baseType, offsetDays: direction === 'before' ? -n : n } : {}),
+          dueRuleOfficial: official && baseType !== '',
+          sourceUrl: sourceUrl.trim() || null,
           sortOrder: Number(sortOrder),
         };
         onSaved(task ? await updateTaskTemplate(task.id, input) : await createTaskTemplate(visaTypeId, input));
@@ -137,8 +146,24 @@ function TaskDialog({
                 ? '일수를 입력해 주세요'
                 : ruleText({ baseDateType: baseType, baseDateLabel: null, offsetDays: direction === 'before' ? -Number(days) : Number(days) })}
           </span>
+          {baseType !== '' && !daysBad && days !== '' && <DueRuleBadge official={official} />}
         </div>
+        <label className="admin-check">
+          <input type="checkbox" checked={official} onChange={(e) => setOfficial(e.target.checked)} />
+          <span>이 기한은 공식 안내에 근거해요</span>
+        </label>
+        <p className="admin-hint">근거가 없는 권장 일정이면 끄세요. 꺼 두면 사용자에게 "권장 일정"으로 보여요.</p>
+        {officialNoRule && (
+          <p className="admin-field-error" role="alert">
+            기한 규칙이 있어야 해요. 기준일과 일수를 입력해 주세요.
+          </p>
+        )}
       </fieldset>
+
+      <Field label="출처 URL" hint="공식 안내 페이지 주소 (http/https, 500자 이내)">
+        <input type="url" inputMode="url" value={sourceUrl} maxLength={500} placeholder="https://" onChange={(e) => setSourceUrl(e.target.value)} />
+        {urlBad && <small className="admin-field-error">http:// 또는 https:// 로 시작하는 주소를 입력해 주세요.</small>}
+      </Field>
 
       <Field label="순서 *" hint="같은 단계 안에서 작을수록 먼저 보여요">
         <input type="number" value={sortOrder} required onChange={(e) => setSortOrder(e.target.value)} />
@@ -473,6 +498,8 @@ export default function TasksTab({ visaTypeId, setNotice }: { visaTypeId: number
                       {t.description && <p className="task-tpl-desc">{t.description}</p>}
                       <p className="task-tpl-meta">
                         <span className="tag">{ruleText(t)}</span>
+                        {t.baseDateType && t.offsetDays !== null && <DueRuleBadge official={t.dueRuleOfficial ?? false} />}
+                        <SourceLink url={t.sourceUrl} />
                         <span className="admin-muted">진행 중인 사용자 할 일 {t.userTaskCount.toLocaleString()}개 · 순서 {t.sortOrder}</span>
                       </p>
                     </div>

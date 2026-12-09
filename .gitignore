@@ -51,3 +51,9 @@ frontend/*.tsbuildinfo
 frontend/dist/
 # vite build 결과 (frontend에서 npm run build 하면 생성)
 src/main/resources/static/
+
+# 로컬 데모 계정 정보 (서버가 시작할 때 만들어 주는 파일 — 절대 커밋하지 않는다)
+.demo-credentials.local
+
+# 로컬 MariaDB 설정 스크립트(비밀번호 포함)
+.mariadb-setup.local.sql

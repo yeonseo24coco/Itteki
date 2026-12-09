@@ -220,7 +220,7 @@ class AdminDashboardApiTest {
 
     private void registerVisa(long userId, VisaType type) {
         userVisaService.register(userId, new UserVisaCreateRequest(type.getId(),
-                new BaseDatesRequest(LocalDate.of(2027, 6, 1), LocalDate.of(2027, 6, 1), null, null)));
+                new BaseDatesRequest(LocalDate.of(2027, 6, 1), LocalDate.of(2027, 6, 1), null, null, null)));
     }
 
     private void report(long reporter, ReportTargetType type, long targetId) {

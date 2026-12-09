@@ -4,6 +4,7 @@ import type { Tip } from '../api/tips';
 import DocumentChecklist, { countPrepared } from './DocumentChecklist';
 import { ChevronRight, PhraseIcon, SparkleIcon } from './Icons';
 import Mei from './Mei';
+import { DueRuleBadge, SourceLink } from './DueRuleBadge';
 
 interface Props {
   task: UserTask;
@@ -47,7 +48,13 @@ export default function TaskCard({ task, onChangeStatus, busy, onDocumentsChange
       </div>
       <div className="task-meta">
         {task.dueDate && <span className="task-date">{task.dueDate}</span>}
-        {task.dueRule && <span className="muted">{task.dueRule}</span>}
+        {task.dueRule && (
+          <>
+            <span className="muted">{task.dueRule}</span>
+            <DueRuleBadge official={task.dueRuleOfficial ?? false} explain />
+          </>
+        )}
+        <SourceLink url={task.sourceUrl} />
         {task.documents.length > 0 && (
           <span className={`doc-count ${prepared === task.documents.length ? 'complete' : ''}`}>
             서류 {prepared}/{task.documents.length} 준비

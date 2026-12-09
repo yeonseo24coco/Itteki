@@ -39,6 +39,15 @@ public interface TaskTemplateRepository extends JpaRepository<TaskTemplate, Long
             + "from TaskTemplate t group by t.visaType.id")
     List<IdCount> countGroupedByVisaType();
 
+    /** 비자 종류별로 활성 할 일 템플릿이 쓰는 기준일 종류 (중복 없음, 집계 쿼리 한 번) */
+    @Query("""
+            select distinct new com.visamate.task.repository.VisaTypeBaseDate(t.visaType.id, t.baseDateType)
+            from TaskTemplate t
+            where t.active = true and t.baseDateType is not null and t.offsetDays is not null
+              and t.visaType.id in :visaTypeIds
+            """)
+    List<VisaTypeBaseDate> findUsedBaseDateTypes(@Param("visaTypeIds") java.util.Collection<Long> visaTypeIds);
+
     /** 관리자: 단계별 할 일 템플릿 수 */
     @Query("select new com.visamate.task.repository.IdCount(t.stage.id, count(t)) "
             + "from TaskTemplate t where t.visaType.id = :visaTypeId group by t.stage.id")

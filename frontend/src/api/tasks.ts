@@ -32,6 +32,9 @@ export interface UserTask {
   daysLeft: number | null;
   overdue: boolean;
   dueRule: string | null;
+  /** true = 공식 안내에 근거한 기한, false = 권장 일정 (구버전 응답엔 없을 수 있음) */
+  dueRuleOfficial?: boolean;
+  sourceUrl?: string | null;
   missingBaseDate: string | null;
   documents: UserDocument[];
 }

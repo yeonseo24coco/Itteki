@@ -59,6 +59,8 @@ erDiagram
         string title
         enum base_date_type "DEPARTURE / ENTRY / MOVE_IN"
         int offset_days
+        boolean due_rule_official "공식 근거 있는 기한이면 true, 권장 일정이면 false"
+        string source_url "공식 페이지(http/https), nullable"
         int sort_order
         boolean active
     }
@@ -75,6 +77,8 @@ erDiagram
         date departure_date "임베디드 BaseDates"
         date entry_date
         date move_in_date
+        date residence_expiry_date
+        date start_date "입사일, null 허용"
     }
     user_task {
         enum status

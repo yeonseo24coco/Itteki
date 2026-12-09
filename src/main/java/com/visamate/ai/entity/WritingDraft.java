@@ -44,11 +44,12 @@ public class WritingDraft extends BaseTimeEntity {
     private WritingType writingType;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20000)
     private String content;
 
     /** WritingReviewAgent 결과 (JSON 문자열) */
     @Lob
+    @Column(length = 20000)
     private String feedbackJson;
 
     @Column(nullable = false)

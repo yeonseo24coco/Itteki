@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * AI API (fake 모드: 실제 LLM API를 부르지 않는다).
- * local 프로필이라 SampleDataLoader의 [샘플] 근거 문서(워홀 2, 유학 1, 공통 2)가 들어 있다.
+ * local 프로필이라 SampleDataLoader의 공식 근거 문서(워홀 3, 유학 2, 취업 3, 공통 8 등)가 들어 있다.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -143,28 +143,28 @@ class AiApiTest {
     @Test
     @DisplayName("Q&A: 내 비자 종류 + 공통 근거만 첨부하고, 인용한 근거를 sources로 돌려주며 로그·기록을 남긴다")
     void qnaAnswerWithSources() throws Exception {
-        OfficialSource whLetters = sourceByTitle("[샘플] 워킹홀리데이 이유서·계획서 작성 안내");
-        OfficialSource studentCoe = sourceByTitle("[샘플] 유학 비자와 재류자격인정증명서(COE) 안내");
-        OfficialSource common = sourceByTitle("[샘플] 비자 신청 서류 준비 공통 안내");
+        OfficialSource whDocuments = sourceByTitle("주한 일본대사관 워킹홀리데이 사증 안내(제출자료)");
+        OfficialSource studentOnly = sourceByTitle("ISA 재류자격 「留学」(유학)");
+        OfficialSource workOnly = sourceByTitle("ISA 재류자격 「技術・人文知識・国際業務」");
 
-        String body = qna("워킹홀리데이 이유서와 계획서는 어떻게 쓰나요?", whVisaId)
+        String body = qna("워킹홀리데이 사유서와 계획서는 어떻게 쓰나요?", whVisaId)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.answerable").value(true))
                 .andExpect(jsonPath("$.data.remaining").value(19))
                 .andReturn().getResponse().getContentAsString();
 
         List<Integer> sourceIds = JsonPath.read(body, "$.data.sources[*].id");
-        assertThat(sourceIds).contains(whLetters.getId().intValue());
-        assertThat(sourceIds).doesNotContain(studentCoe.getId().intValue());
-        assertThat((String) JsonPath.read(body, "$.data.sources[0].url")).startsWith("https://example.com/");
+        assertThat(sourceIds).contains(whDocuments.getId().intValue());
+        assertThat(sourceIds).doesNotContain(studentOnly.getId().intValue(), workOnly.getId().intValue());
+        assertThat((String) JsonPath.read(body, "$.data.sources[0].url")).startsWith("http");
 
         // 프롬프트: [시스템 프롬프트][근거 묶음] 둘 다 캐시 표시, 질문은 user 메시지에만
         LlmRequest request = fakeLlm.lastRequest();
         assertThat(request.systemBlocks()).hasSize(2).allMatch(LlmRequest.SystemBlock::cache);
         String sourceBlock = request.systemBlocks().get(1).text();
-        assertThat(sourceBlock).contains("<source id=\"" + whLetters.getId() + "\"")
-                .contains("<source id=\"" + common.getId() + "\"")
-                .doesNotContain("<source id=\"" + studentCoe.getId() + "\"")
+        assertThat(sourceBlock).contains("<source id=\"" + whDocuments.getId() + "\"")
+                .doesNotContain("<source id=\"" + studentOnly.getId() + "\"")
+                .doesNotContain("<source id=\"" + workOnly.getId() + "\"")
                 .doesNotContain("어떻게 쓰나요");
         assertThat(request.systemBlocks().get(0).text()).contains("데이터").contains("직접 계산하거나 추측하지 않는다");
         assertThat(request.userMessage()).contains("<question>").contains("어떻게 쓰나요");
@@ -189,14 +189,14 @@ class AiApiTest {
     }
 
     @Test
-    @DisplayName("Q&A: 근거 문서와 겹치는 내용이 없으면 answerable=false, sources 빈 배열")
+    @DisplayName("Q&A: 근거 문서와 겹치는 내용이 없으면 LLM을 부르지 않고 answerable=false, sources 빈 배열 (한도 차감 없음)")
     void qnaNotAnswerable() throws Exception {
         qna("zzzz qqqq xxxx", whVisaId)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.answerable").value(false))
                 .andExpect(jsonPath("$.data.sources.length()").value(0))
-                .andExpect(jsonPath("$.data.remaining").value(19));
-        assertThat(fakeLlm.callCount()).isEqualTo(1);
+                .andExpect(jsonPath("$.data.remaining").value(20));
+        assertThat(fakeLlm.callCount()).isZero();
     }
 
     @Test

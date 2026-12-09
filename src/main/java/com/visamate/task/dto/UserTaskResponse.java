@@ -24,6 +24,10 @@ public record UserTaskResponse(
         String dueRule,
         /** 기한 규칙은 있지만 기준일을 아직 입력하지 않아 기한이 미정인 경우, 필요한 기준일 이름 */
         String missingBaseDate,
+        /** 기한 규칙이 공식 근거가 있는 기한이면 true, 권장 일정이면 false */
+        boolean dueRuleOfficial,
+        /** 할 일의 근거가 되는 공식 페이지. 없으면 null */
+        String sourceUrl,
         List<UserDocumentResponse> documents
 ) {
 
@@ -43,6 +47,8 @@ public record UserTaskResponse(
                 task.isOverdue(today),
                 hasRule ? describeRule(template) : null,
                 hasRule && due == null ? template.getBaseDateType().getLabel() : null,
+                template.isDueRuleOfficial(),
+                template.getSourceUrl(),
                 task.getDocuments().stream().map(d -> UserDocumentResponse.from(d, today)).toList());
     }
 

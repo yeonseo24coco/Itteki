@@ -5,7 +5,7 @@ import { fetchPhrases } from '../api/phrases';
 import { fetchProfile, isProfileIncomplete } from '../api/profile';
 import { changeTaskStatus, fetchTimeline, type TaskStatus, type Timeline, type UserTask } from '../api/tasks';
 import { fetchTips, type Tip } from '../api/tips';
-import { BASE_DATE_LABELS, fetchMyVisas, updateBaseDates, type BaseDates, type UserVisa } from '../api/visas';
+import { BASE_DATE_LABELS, baseDateKeysOf, fetchMyVisas, updateBaseDates, type BaseDates, type UserVisa } from '../api/visas';
 import BaseDatesFields from '../components/BaseDatesFields';
 import { ChevronRight, PlusIcon, UserIcon } from '../components/Icons';
 import Mei from '../components/Mei';
@@ -146,6 +146,8 @@ export default function TimelinePage() {
     }
   }
 
+  const dateKeys = selected ? baseDateKeysOf(selected.baseDateTypes) : [];
+
   if (visas === null) return error ? <p className="error">{error}</p> : <p className="loading">불러오는 중…</p>;
 
   if (visas.length === 0) {
@@ -246,15 +248,18 @@ export default function TimelinePage() {
             >
               <div className="progress-bar" style={{ width: `${percent}%` }} />
             </div>
+            <p className="rule-legend">
+              ‘공식 기한’은 공식 안내에 근거한 기한, ‘권장 일정’은 준비를 돕는 일정이에요. 최신 내용은 출처 링크에서 확인하세요.
+            </p>
             {hasOverdue && <p className="summary-alert">마감이 지난 할 일이 있어요. 아래에서 빨간 뱃지를 확인해 주세요.</p>}
           </div>
         )}
 
-        {selected && (
+        {selected && dateKeys.length > 0 && (
           <div className="dates">
             {editingDates ? (
               <>
-                <BaseDatesFields value={editingDates} onChange={setEditingDates} />
+                <BaseDatesFields value={editingDates} onChange={setEditingDates} fields={dateKeys} />
                 <div className="row">
                   <button type="button" className="btn" onClick={handleSaveDates}>
                     <span>저장하고 기한 다시 계산</span>
@@ -267,7 +272,7 @@ export default function TimelinePage() {
             ) : (
               <div className="date-chips">
                 <span className="date-chips-label">기준일</span>
-                {(Object.keys(BASE_DATE_LABELS) as (keyof BaseDates)[]).map((key) => (
+                {dateKeys.map((key) => (
                   <span key={key} className={`chip ${selected.baseDates[key] ? '' : 'empty'}`}>
                     <span className="chip-key">{BASE_DATE_LABELS[key]}</span> {selected.baseDates[key] ?? '미정'}
                   </span>

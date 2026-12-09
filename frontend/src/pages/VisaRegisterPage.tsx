@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
-import { EMPTY_BASE_DATES, fetchVisaTypes, registerVisa, type BaseDates, type VisaType } from '../api/visas';
+import { EMPTY_BASE_DATES, baseDateKeysOf, fetchVisaTypes, registerVisa, type BaseDates, type VisaType } from '../api/visas';
 import BaseDatesFields from '../components/BaseDatesFields';
 import { ChevronRight } from '../components/Icons';
 import Mei from '../components/Mei';
@@ -19,6 +19,20 @@ export default function VisaRegisterPage() {
       .then(setVisaTypes)
       .catch(() => setError('비자 종류를 불러오지 못했습니다.'));
   }, []);
+
+  const selectedType = visaTypes?.find((t) => t.id === visaTypeId) ?? null;
+  const dateKeys = selectedType ? baseDateKeysOf(selectedType.baseDateTypes) : [];
+
+  function selectType(type: VisaType) {
+    setVisaTypeId(type.id);
+    // 쓰지 않는 칸의 값은 비운다
+    const keep = new Set(baseDateKeysOf(type.baseDateTypes));
+    setBaseDates((prev) => {
+      const next = { ...EMPTY_BASE_DATES };
+      for (const k of keep) next[k] = prev[k];
+      return next;
+    });
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -62,7 +76,7 @@ export default function VisaRegisterPage() {
                   type="radio"
                   name="visaType"
                   checked={visaTypeId === type.id}
-                  onChange={() => setVisaTypeId(type.id)}
+                  onChange={() => selectType(type)}
                 />
                 <span className="choice-text">
                   <small>{type.countryName}</small>
@@ -79,7 +93,13 @@ export default function VisaRegisterPage() {
           <legend className="card-legend">
             <span className="step-dot">2</span> 기준일 <span className="legend-note">나중에 수정할 수 있어요</span>
           </legend>
-          <BaseDatesFields value={baseDates} onChange={setBaseDates} />
+          {!selectedType ? (
+            <p className="muted">비자 종류를 고르면 필요한 날짜를 알려 드려요</p>
+          ) : dateKeys.length === 0 ? (
+            <p className="muted">이 비자는 날짜 입력이 필요 없어요</p>
+          ) : (
+            <BaseDatesFields value={baseDates} onChange={setBaseDates} fields={dateKeys} />
+          )}
         </fieldset>
 
         {error && <p className="error">{error}</p>}

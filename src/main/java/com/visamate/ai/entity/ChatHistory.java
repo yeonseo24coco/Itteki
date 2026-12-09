@@ -44,7 +44,7 @@ public class ChatHistory extends BaseTimeEntity {
     private String question;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20000)
     private String answer;
 
     /** 근거 문서 안에서 답할 수 있었는지. false면 "확인되지 않음"·거절 안내 */
@@ -53,6 +53,7 @@ public class ChatHistory extends BaseTimeEntity {
 
     /** 답변 근거 출처 목록 (JSON 문자열: [{id, title, url}]) */
     @Lob
+    @Column(length = 20000)
     private String sourcesJson;
 
     public static ChatHistory create(User user, AgentType agentType, String question,

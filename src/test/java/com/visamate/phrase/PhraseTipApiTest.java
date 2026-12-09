@@ -305,7 +305,7 @@ class PhraseTipApiTest {
         List<Tip> sampleTips = tipRepository.findAll().stream()
                 .filter(t -> !testTemplateIds.contains(t.getTaskTemplate().getId())).toList();
         assertThat(sampleTips).isNotEmpty().allMatch(t -> t.getContent().endsWith(" [샘플]"));
-        assertThat(sampleTips.stream().map(t -> t.getTaskTemplate().getId()).distinct().count()).isBetween(6L, 10L);
+        assertThat(sampleTips.stream().map(t -> t.getTaskTemplate().getId()).distinct().count()).isBetween(6L, 13L);
     }
 
     // ---- 타임라인 ----

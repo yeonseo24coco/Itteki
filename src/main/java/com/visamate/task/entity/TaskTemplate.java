@@ -57,8 +57,22 @@ public class TaskTemplate extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean active;
 
+    /** 기한 규칙(기준일+일수)이 공식 근거가 있는 기한이면 true, VisaMate가 권장하는 일정이면 false */
+    @Column(nullable = false)
+    private boolean dueRuleOfficial;
+
+    /** 이 할 일의 근거가 되는 공식 페이지 (http/https) */
+    @Column(length = 500)
+    private String sourceUrl;
+
     public static TaskTemplate create(VisaType visaType, Stage stage, String title, String description,
                                       BaseDateType baseDateType, Integer offsetDays, int sortOrder) {
+        return create(visaType, stage, title, description, baseDateType, offsetDays, sortOrder, false, null);
+    }
+
+    public static TaskTemplate create(VisaType visaType, Stage stage, String title, String description,
+                                      BaseDateType baseDateType, Integer offsetDays, int sortOrder,
+                                      boolean dueRuleOfficial, String sourceUrl) {
         TaskTemplate template = new TaskTemplate();
         template.visaType = visaType;
         template.stage = stage;
@@ -68,6 +82,8 @@ public class TaskTemplate extends BaseTimeEntity {
         template.offsetDays = offsetDays;
         template.sortOrder = sortOrder;
         template.active = true;
+        template.dueRuleOfficial = dueRuleOfficial;
+        template.sourceUrl = sourceUrl;
         return template;
     }
 
@@ -82,13 +98,15 @@ public class TaskTemplate extends BaseTimeEntity {
 
     /** 관리자 수정. 소속 비자 종류는 바꾸지 않는다 (단계는 같은 비자 종류의 것만) */
     public void update(Stage stage, String title, String description, BaseDateType baseDateType,
-                       Integer offsetDays, int sortOrder) {
+                       Integer offsetDays, int sortOrder, boolean dueRuleOfficial, String sourceUrl) {
         this.stage = stage;
         this.title = title;
         this.description = description;
         this.baseDateType = baseDateType;
         this.offsetDays = offsetDays;
         this.sortOrder = sortOrder;
+        this.dueRuleOfficial = dueRuleOfficial;
+        this.sourceUrl = sourceUrl;
     }
 
     public void activate() {

@@ -54,7 +54,8 @@ public class TaskTemplateAdminService {
     public TaskTemplateAdminResponse create(VisaType visaType, Stage stage, TaskTemplateRequest request) {
         verifyStageBelongsTo(visaType.getId(), stage);
         TaskTemplate template = taskTemplateRepository.save(TaskTemplate.create(visaType, stage, request.title(),
-                request.description(), request.baseDateType(), request.offsetDays(), request.sortOrder()));
+                request.description(), request.baseDateType(), request.offsetDays(), request.sortOrder(),
+                request.dueRuleOfficialOrDefault(), request.sourceUrl()));
         return TaskTemplateAdminResponse.of(template, 0, List.of());
     }
 
@@ -63,7 +64,7 @@ public class TaskTemplateAdminService {
         TaskTemplate template = getEntity(id);
         verifyStageBelongsTo(template.getVisaType().getId(), stage);
         template.update(stage, request.title(), request.description(), request.baseDateType(),
-                request.offsetDays(), request.sortOrder());
+                request.offsetDays(), request.sortOrder(), request.dueRuleOfficialOrDefault(), request.sourceUrl());
         taskTemplateRepository.flush();
         return get(id);
     }

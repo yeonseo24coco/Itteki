@@ -1,5 +1,9 @@
 # 로컬 개발: DB_URL 환경변수가 없으면 H2 인메모리로 실행된다.
 spring:
+  config:
+    # 프로젝트 루트의 .env 파일(KEY=값 형식, git에 올라가지 않음)을 읽어 NAVER_CLIENT_ID 같은 키를 주입한다.
+    # 파일이 없으면 무시한다. 실제 환경변수가 .env보다 우선한다. (운영은 환경변수만 쓰고 .env를 읽지 않는다)
+    import: optional:file:./.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:h2:mem:visamate;MODE=MySQL;DATABASE_TO_LOWER=TRUE}
     username: ${DB_USERNAME:sa}

@@ -5,7 +5,7 @@
 한국인의 일본 비자(워킹홀리데이·유학·취업 등)를 신청부터 귀국까지 서류·할 일·일본어 표현·커뮤니티로 지원하는 서비스.
 
 - 비자 종류는 데이터(`VisaType` + 템플릿)로 추가한다. 코드에 특정 비자 전용 로직을 두지 않는다.
-- MVP 데이터: 워킹홀리데이부터 (로컬에는 워킹홀리데이·유학 **샘플** 데이터가 `SampleDataLoader`로 들어간다 — 공식 출처 검증 전 예시)
+- MVP 데이터: 워킹홀리데이부터 (로컬에는 워킹홀리데이·유학·취업 규칙 데이터가 `SampleDataLoader`로 들어간다 — `docs/research/`의 공식 출처 조사값 + 권장 일정)
 - 구조: Spring Boot 모놀리식 + 도메인별 패키지
 - 엔티티·연관관계: [docs/ERD.md](ERD.md)
 
@@ -82,11 +82,11 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/visa-types` | 등록 가능한 비자 종류 |
+| GET | `/api/visa-types` | 등록 가능한 비자 종류 (`baseDateTypes`: 그 비자의 활성 할 일이 쓰는 기준일 종류, 고정 순서) |
 | POST | `/api/user-visas` | 내 비자 등록 + 할 일·서류 자동 생성 |
 | GET | `/api/user-visas`, `/api/user-visas/{id}` | 내 비자 목록·상세 |
 | PUT | `/api/user-visas/{id}/base-dates` | 기준일 변경 → 미완료 할 일 마감일 재계산 |
-| GET | `/api/tasks?userVisaId=` | 타임라인 (단계별 할 일 + 서류 + D-day) |
+| GET | `/api/tasks?userVisaId=` | 타임라인 (단계별 할 일 + 서류 + D-day). 각 task에 `dueRuleOfficial`(공식 기한이면 true, 권장 일정이면 false)·`sourceUrl`(공식 페이지, 없으면 null) |
 | PATCH | `/api/tasks/{id}/status` | 할 일 상태 변경 (TODO / IN_PROGRESS / DONE / SKIPPED) |
 
 ## AI 기능 (M6)
@@ -232,7 +232,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 | PUT / PATCH | `/api/admin/visa-types/{id}`, `/{id}/active` | 수정(코드·국가는 변경 불가) / 활성 토글 (비활성 비자는 신규 등록 불가) |
 | GET / POST | `/api/admin/visa-types/{id}/stages` | `{ id, name, sortOrder, taskTemplateCount }` / `{ name, sortOrder }` |
 | PUT / DELETE | `/api/admin/stages/{id}` | 수정 / 삭제 (할 일 템플릿이 있으면 409 `STAGE_IN_USE`) |
-| GET / POST | `/api/admin/visa-types/{id}/task-templates` | 비활성 포함 목록(`stageName`, `baseDateLabel`, `userTaskCount`, `documents[]`) / 등록 `{ stageId, title, description?, baseDateType?, offsetDays?(±3650), sortOrder }` — baseDateType·offsetDays는 둘 다 있거나 둘 다 없어야 함 |
+| GET / POST | `/api/admin/visa-types/{id}/task-templates` | 비활성 포함 목록(`stageName`, `baseDateLabel`, `dueRuleOfficial`, `sourceUrl`, `userTaskCount`, `documents[]`) / 등록 `{ stageId, title, description?, baseDateType?, offsetDays?(±3650), sortOrder, dueRuleOfficial?(기본 false), sourceUrl?(http/https만, ≤500자, 아니면 400) }` — baseDateType·offsetDays는 둘 다 있거나 둘 다 없어야 함. 수정(PUT)에서 `dueRuleOfficial`을 생략하면 false가 된다 |
 | PUT / PATCH | `/api/admin/task-templates/{id}`, `/{id}/active` | 수정 / 활성 토글 |
 | POST | `/api/admin/task-templates/{id}/documents` | 서류 템플릿 `{ name, description?, issuer?, validityDays?(1~3650), formVersion?, applicantCondition(ALL\|MILITARY_NOT_COMPLETED), required, sortOrder }` → 201 |
 | PUT / PATCH | `/api/admin/documents/{id}`, `/{id}/active` | 수정 / 활성 토글. 비활성 서류 템플릿은 신규 생성·프로필 동기화·체크리스트에서 제외(이미 만든 사용자 서류는 그대로) |
@@ -285,7 +285,7 @@ frontend/src
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | M1 기반 | 프로젝트, global, 회원가입·로그인(JWT), ERD | 완료 |
-| M2 규칙 데이터 | 할 일·서류 템플릿, 접수 기간 | **샘플 데이터** — 공식 자료로 교체 필요(관리자 콘솔에서 편집 가능) |
+| M2 규칙 데이터 | 할 일·서류 템플릿, 접수 기간 | **공식 값 반영(2026-12-09 조사)** — 공관 관할·2026 접수 기간·서류·입국 후 기한·공식 문서. 공식 기한/권장 일정 구분(`dueRuleOfficial`)·출처(`sourceUrl`) 추가. 확인 불가 항목(대사관 서류 원문, 2027 접수 일정 등)은 `docs/research/` 참고, 운영 전 재확인·관리자 콘솔에서 편집 |
 | M3 핵심 로직 | 비자 등록 → 할 일 자동 생성, `DueDateCalculator`, 서류 유효기간 | 완료 |
 | M4 화면 | 타임라인, 체크리스트, 일본어 표현, 꿀팁, 프로필 | 완료 |
 | M5 알림 | 마감·서류 만료 알림 | 완료 — **홈페이지(인앱) 알림**으로 구현, 메일은 채널 구조만 준비 |
@@ -293,3 +293,26 @@ frontend/src
 | M7 커뮤니티 | 글·댓글·좋아요·신고, AI 신고 판별 | 완료 |
 | 추가 | 관리자 콘솔(대시보드·신고·공식 문서·비자 규칙·변경 이력), 홈 화면(뉴스·환율) | 완료 |
 | M8 배포 | MySQL·운영 설정·CI/CD | 미완 |
+
+## 취업 비자·입사일 기준일
+
+- `BaseDateType.START_DATE`(입사일) 추가. `BaseDates`/`BaseDatesRequest`/`UserVisaResponse.baseDates`에 `startDate` 필드. 날짜 순서 검증: 입사일 ≥ 입국일(둘 다 있을 때).
+- `GET /api/visa-types`·사용자 비자 응답의 `baseDateTypes`: 그 비자 종류의 활성 할 일 템플릿(기한 규칙 있는 것)이 쓰는 기준일 종류. 순서는 `DEPARTURE, ENTRY, MOVE_IN, START_DATE, RESIDENCE_EXPIRY`. 프론트는 이 값으로 필요한 입력칸만 보여 준다.
+- 비자 `JP_WORK_ENGINEER_HUMANITIES`(취업·기술·인문지식·국제업무) 추가 — 값은 `docs/research/work.md` 기준. `SampleDataLoader`는 이 코드가 없으면(기존 로컬 DB 포함) 한 번만 추가한다.
+- 운영 DB(`ddl-auto: validate`)에는 `user_visa.start_date` 컬럼(date, null 허용)을 먼저 추가해야 한다.
+
+```sql
+ALTER TABLE user_visa ADD COLUMN start_date DATE NULL;
+```
+
+## 공식 기한/권장 일정 · 출처 필드 (M2)
+
+- `task_template.due_rule_official`: 기한 규칙(기준일+일수)이 공식 근거가 있는 기한이면 true, VisaMate가 권장하는 일정이면 false(기한 규칙이 없는 템플릿도 false). 타임라인 응답(`UserTaskResponse`)과 관리자 할 일 템플릿 API에 `dueRuleOfficial`로 노출된다.
+- `task_template.source_url`: 그 할 일의 근거가 되는 공식 페이지(http/https, ≤500자, null 허용). 응답에는 `sourceUrl`로 나온다.
+- 시드(`SampleDataLoader`)는 `docs/research/`의 "확인됨" 값만 단정하고, "부분 확인"은 설명에 "(공식 원문 확인 필요)", "확인 불가"는 넣지 않는다. 기존 로컬 DB는 이미 데이터가 있으면 건너뛰므로 새 시드를 보려면 DB를 비워야 한다.
+- 운영 DB(`ddl-auto: validate`)에는 아래 컬럼을 먼저 추가해야 한다.
+
+```sql
+ALTER TABLE task_template ADD COLUMN due_rule_official BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE task_template ADD COLUMN source_url VARCHAR(500) NULL;
+```

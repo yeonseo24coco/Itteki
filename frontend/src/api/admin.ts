@@ -158,13 +158,14 @@ export const updateStage = (id: number, input: StageInput) => api.put<AdminStage
 export const deleteStage = (id: number) => api.delete<void>(`${A}/stages/${id}`);
 
 // --- 할 일 · 서류 템플릿 ---
-export type BaseDateType = 'DEPARTURE' | 'ENTRY' | 'MOVE_IN' | 'RESIDENCE_EXPIRY';
+export type BaseDateType = 'DEPARTURE' | 'ENTRY' | 'MOVE_IN' | 'START_DATE' | 'RESIDENCE_EXPIRY';
 export type ApplicantCondition = 'ALL' | 'MILITARY_NOT_COMPLETED';
 
 export const BASE_DATE_TYPE_LABELS: Record<BaseDateType, string> = {
   DEPARTURE: '출국일',
   ENTRY: '입국일',
   MOVE_IN: '전입일',
+  START_DATE: '입사일',
   RESIDENCE_EXPIRY: '재류기간 만료일',
 };
 export const APPLICANT_CONDITION_LABELS: Record<ApplicantCondition, string> = {
@@ -205,6 +206,8 @@ export interface TaskTemplate {
   baseDateLabel: string | null;
   /** 음수 = 기준일 전, 양수 = 후 */
   offsetDays: number | null;
+  dueRuleOfficial?: boolean;
+  sourceUrl?: string | null;
   sortOrder: number;
   active: boolean;
   userTaskCount: number;
@@ -216,6 +219,8 @@ export interface TaskTemplateInput {
   description?: string;
   baseDateType?: BaseDateType | null;
   offsetDays?: number | null;
+  dueRuleOfficial: boolean;
+  sourceUrl?: string | null;
   sortOrder: number;
 }
 

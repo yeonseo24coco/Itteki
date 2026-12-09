@@ -48,7 +48,7 @@ public class Post extends BaseTimeEntity {
     private String title;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20000)
     private String content;
 
     @Enumerated(EnumType.STRING)

@@ -64,7 +64,7 @@ class UserTaskRepositoryTest {
                 ApplicantCondition.MILITARY_NOT_COMPLETED, true, 2));
 
         User user = persist(User.create("test@example.com", "{noop}pw", "tester"));
-        userVisa = persist(UserVisa.create(user, wh, null, new BaseDates(LocalDate.of(2027, 4, 1), null, null, null)));
+        userVisa = persist(UserVisa.create(user, wh, null, new BaseDates(LocalDate.of(2027, 4, 1), null, null, null, null)));
     }
 
     @Test

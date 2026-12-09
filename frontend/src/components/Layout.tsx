@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { NotificationProvider } from '../notifications/NotificationContext';
 import { CommunityIcon, HomeIcon, PhraseIcon, ShieldIcon, TimelineIcon, UserIcon } from './Icons';
 import NotificationBell from './NotificationBell';
+import SiteFooter from './SiteFooter';
 
 function countLabel(n: number) {
   return n > 99 ? '99+' : String(n);
@@ -52,6 +53,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
 
   return (
     <NotificationProvider>
+      <div className="app-shell">
       <a href="#main" className="skip-link">
         본문으로 건너뛰기
       </a>
@@ -118,6 +120,8 @@ export default function Layout({ children }: { children?: ReactNode }) {
       <main id="main" className="main">
         {children ?? <Outlet />}
       </main>
+      <SiteFooter />
+      </div>
       <TabBar />
     </NotificationProvider>
   );

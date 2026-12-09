@@ -20,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 내 비자 등록·조회·기준일 변경.
@@ -52,17 +54,26 @@ public class UserVisaService {
         userVisaRepository.save(userVisa);
 
         userTaskService.generate(userVisa, profile);
-        return UserVisaResponse.from(userVisa);
+        return toResponse(userVisa);
     }
 
     public List<UserVisaResponse> getMyVisas(Long userId) {
-        return userVisaRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(UserVisaResponse::from)
+        List<UserVisa> visas = userVisaRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        Map<Long, List<String>> baseDateTypes = visaTypeService.baseDateTypesByVisaType(
+                visas.stream().map(v -> v.getVisaType().getId()).collect(Collectors.toSet()));
+        return visas.stream()
+                .map(v -> UserVisaResponse.from(v, baseDateTypes.getOrDefault(v.getVisaType().getId(), List.of())))
                 .toList();
     }
 
+    private UserVisaResponse toResponse(UserVisa userVisa) {
+        Long visaTypeId = userVisa.getVisaType().getId();
+        return UserVisaResponse.from(userVisa,
+                visaTypeService.baseDateTypesByVisaType(List.of(visaTypeId)).getOrDefault(visaTypeId, List.of()));
+    }
+
     public UserVisaResponse getMyVisa(Long userId, Long userVisaId) {
-        return UserVisaResponse.from(getOwned(userId, userVisaId));
+        return toResponse(getOwned(userId, userVisaId));
     }
 
     /**
@@ -74,7 +85,7 @@ public class UserVisaService {
         if (userVisa.changeBaseDates(request.toBaseDates())) {
             userTaskService.recalculateDueDates(userVisa);
         }
-        return UserVisaResponse.from(userVisa);
+        return toResponse(userVisa);
     }
 
     /**

@@ -86,6 +86,57 @@ class AdminDataApiTest {
     }
 
     @Test
+    @DisplayName("할 일 템플릿: dueRuleOfficial(기본 false)·sourceUrl 저장·조회·수정, http(s)만 허용, 변경 이력에 기록")
+    void taskTemplateOfficialAndSourceUrl() throws Exception {
+        long visaId = createVisaType("ADMIN_TEST_OFFICIAL");
+        long stageId = createStage(visaId, "준비", 1);
+        String template = """
+                {"stageId": %d, "title": "전입신고", "baseDateType": "MOVE_IN", "offsetDays": 14, "sortOrder": 1%s}
+                """;
+
+        // 보내지 않으면 false / null
+        long defaultId = id(mockMvc.perform(post("/api/admin/visa-types/{id}/task-templates", visaId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON).content(template.formatted(stageId, "")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.dueRuleOfficial").value(false))
+                .andExpect(jsonPath("$.data.sourceUrl").value(nullValue())));
+
+        // http/https가 아니면 400
+        for (String bad : List.of("ftp://example.com/a", "javascript:alert(1)", "example.com/a")) {
+            mockMvc.perform(post("/api/admin/visa-types/{id}/task-templates", visaId).with(admin)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(template.formatted(stageId, ", \"sourceUrl\": \"" + bad + "\"")))
+                    .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(post("/api/admin/visa-types/{id}/task-templates", visaId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(template.formatted(stageId, ", \"sourceUrl\": \"https://example.com/" + "a".repeat(500) + "\"")))
+                .andExpect(status().isBadRequest());
+
+        // 수정: 값 저장 + 조회에 반영
+        String url = "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00021.html";
+        mockMvc.perform(put("/api/admin/task-templates/{id}", defaultId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(template.formatted(stageId, ", \"dueRuleOfficial\": true, \"sourceUrl\": \"" + url + "\"")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.dueRuleOfficial").value(true))
+                .andExpect(jsonPath("$.data.sourceUrl").value(url));
+        mockMvc.perform(get("/api/admin/visa-types/{id}/task-templates", visaId).with(admin))
+                .andExpect(jsonPath("$.data[0].dueRuleOfficial").value(true))
+                .andExpect(jsonPath("$.data[0].sourceUrl").value(url));
+        mockMvc.perform(get("/api/admin/audit-logs").param("targetType", "TASK_TEMPLATE").with(admin))
+                .andExpect(jsonPath("$.data.items[0].summary").value(containsString("dueRuleOfficial: false → true")))
+                .andExpect(jsonPath("$.data.items[0].summary").value(containsString("sourceUrl")));
+
+        // 빈 문자열은 null로, 생략하면 false로 되돌아간다
+        mockMvc.perform(put("/api/admin/task-templates/{id}", defaultId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(template.formatted(stageId, ", \"sourceUrl\": \"\"")))
+                .andExpect(jsonPath("$.data.dueRuleOfficial").value(false))
+                .andExpect(jsonPath("$.data.sourceUrl").value(nullValue()));
+    }
+
+    @Test
     @DisplayName("공식 문서: 검증(http만)·등록·수정·활성 토글·검색·샘플 표시, AI가 읽는 활성 문서에 즉시 반영")
     void sources() throws Exception {
         String body = source("[샘플] 안내문", "https://example.com/a", null, "본문 내용");
@@ -452,6 +503,46 @@ class AdminDataApiTest {
                 .andExpect(jsonPath("$.data.hasNext").value(true));
     }
 
+    @Test
+    @DisplayName("할 일 템플릿에 START_DATE(입사일)를 저장하고 영향 미리보기·반영이 입사일 기준으로 동작한다")
+    void startDateTemplate() throws Exception {
+        long visaId = createVisaType("ADMIN_TEST_START");
+        long stageId = createStage(visaId, "정착", 1);
+        mockMvc.perform(post("/api/admin/visa-types/{id}/task-templates", visaId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"stageId": %d, "title": "입사 서류", "baseDateType": "START_DATE", "offsetDays": 7, "sortOrder": 1}
+                                """.formatted(stageId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.baseDateType").value("START_DATE"))
+                .andExpect(jsonPath("$.data.baseDateLabel").value("입사일"));
+        long templateId = ((Number) JsonPath.read(mockMvc.perform(get("/api/admin/visa-types/{id}/task-templates", visaId)
+                .with(admin)).andReturn().getResponse().getContentAsString(), "$.data[0].id")).longValue();
+
+        long userId = signup("start@example.com");
+        userVisaService.register(userId, new UserVisaCreateRequest(visaId,
+                new BaseDatesRequest(null, null, null, null, LocalDate.of(2027, 4, 1))));
+        assertThat(tasksOf(userId).get(0).getDueDate()).isEqualTo(LocalDate.of(2027, 4, 8));
+
+        mockMvc.perform(put("/api/admin/task-templates/{id}", templateId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"stageId": %d, "title": "입사 서류", "baseDateType": "START_DATE", "offsetDays": 14, "sortOrder": 1}
+                                """.formatted(stageId)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/task-templates/{id}/impact", templateId).with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.openTaskCount").value(1))
+                .andExpect(jsonPath("$.data.dueDateChangeCount").value(1));
+        mockMvc.perform(post("/api/admin/task-templates/{id}/apply", templateId).with(admin)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"confirm\": true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.updatedTasks").value(1));
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(tasksOf(userId).get(0).getDueDate()).isEqualTo(LocalDate.of(2027, 4, 15));
+    }
+
     // ---- 도우미 ----
 
     private record Rule(long visaId, long stageId, long templateId, long passportDocId, long militaryDocId) {
@@ -520,7 +611,7 @@ class AdminDataApiTest {
     private long register(long userId, long visaTypeId, String departure) {
         LocalDate date = LocalDate.parse(departure);
         return userVisaService.register(userId, new UserVisaCreateRequest(visaTypeId,
-                new BaseDatesRequest(date, date, null, null))).id();
+                new BaseDatesRequest(date, date, null, null, null))).id();
     }
 
     private List<UserTask> tasksOf(long userId) {

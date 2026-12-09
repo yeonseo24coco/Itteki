@@ -334,10 +334,83 @@ select {
   text-align: center;
 }
 
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 .main {
+  width: 100%;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 12px var(--gutter) calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+  padding: 12px var(--gutter) 32px;
+  flex: 1 0 auto;
+  box-sizing: border-box;
+}
+
+/* 사용자 화면 푸터 (모바일에선 하단 탭바 높이만큼 여백) */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--page) 70%, #e9edf4);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  padding: 24px 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 20px);
+}
+.site-footer-inner {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: grid;
+  gap: 14px;
+}
+.site-footer-logo {
+  color: var(--ink-2);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.site-footer-brand p,
+.site-footer-note {
+  margin: 2px 0 0;
+}
+.site-footer-links {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  gap: 4px 28px;
+}
+.site-footer a {
+  color: var(--ink-2);
+  text-decoration: none;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.site-footer a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.site-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-xs);
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.site-footer-bottom a {
+  color: var(--ink-3);
+}
+@media (min-width: 768px) {
+  .site-footer {
+    padding-bottom: 24px;
+  }
+  .site-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -3571,4 +3644,128 @@ a.ai-source::after {
 /* 신고 관리 (콘솔 안) */
 .admin-reports {
   max-width: 820px;
+}
+
+/* 기한 규칙 뱃지 — 공식 기한(차분한 초록) / 권장 일정(회색) */
+.rule-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rule-badge.official {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+.rule-badge.recommended {
+  background: #eef0f4;
+  color: var(--ink-2);
+}
+.rule-help {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+.rule-help:focus-visible,
+.source-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.rule-note {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--blue-ink);
+  text-decoration: underline;
+}
+.rule-legend {
+  margin: 10px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 비로그인 홈 왼쪽 열: 데스크톱에서만 보조 카드로 오른쪽 높이를 맞춘다 */
+.guest-left {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.guest-extra {
+  display: none;
+}
+@media (min-width: 768px) {
+  .home-grid:has(.guest-left) {
+    align-items: stretch;
+  }
+  .guest-left {
+    grid-template-rows: auto auto 1fr;
+    gap: 20px;
+  }
+  .guest-extra {
+    display: block;
+  }
+}
+.guest-extra-title {
+  margin: 0 0 12px;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.guest-step-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guest-step-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.guest-step-no {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.guest-extra-text {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.9;
+  color: var(--ink-2);
 }

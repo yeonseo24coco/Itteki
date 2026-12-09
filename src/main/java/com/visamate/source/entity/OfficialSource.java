@@ -46,7 +46,7 @@ public class OfficialSource extends BaseTimeEntity {
     private String publisher;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20000)
     private String content;
 
     /** 본문을 확인·수집한 날짜. 오래된 문서는 재확인 대상 */
