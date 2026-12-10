@@ -5,7 +5,7 @@
 > 일본 비자(워킹홀리데이·유학·취업 등)를 준비하는 한국인을 위한 **신청 → 출국 → 정착 → 귀국** 올인원 도우미.
 > 비자를 등록하면 **할 일·서류·마감일**을 자동으로 만들어 주고, AI 도우미와 커뮤니티가 함께합니다.
 
-![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-174%20passing-brightgreen)
+![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-179%20passing-brightgreen)
 
 ![Itteki 첫 화면](docs/images/landing.jpg)
 
@@ -78,7 +78,7 @@ flowchart LR
 | DB | MariaDB, H2(기본 로컬·테스트) |
 | 인증 | JWT(HS256) — access 15분(메모리) + refresh 14일(httpOnly 쿠키, 회전·재사용 감지) |
 | AI | Claude Haiku 5.5, 공식 `anthropic-java` SDK (`ai` 패키지 안에서만 호출) |
-| 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 174개 |
+| 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 179개 |
 | 빌드 | Gradle 8 (Wrapper 포함) |
 
 ## 빠른 시작
@@ -99,7 +99,7 @@ npm run dev        # http://localhost:5173
 - 외부 API 키 없이도 동작합니다 — AI는 **가짜 응답 모드**, 뉴스·환율은 **샘플 표시**입니다.
 
 ```bash
-./gradlew test                       # 백엔드 테스트 174개
+./gradlew test                       # 백엔드 테스트 179개
 cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
 ```
 

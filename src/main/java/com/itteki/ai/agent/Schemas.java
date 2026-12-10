@@ -35,8 +35,17 @@ final class Schemas {
         return Map.of("type", "integer");
     }
 
-    /** 사용자 입력이 우리가 감싼 태그를 닫지 못하게 한다 (프롬프트 인젝션 완화) */
-    static String neutralize(String input, String tag) {
-        return input == null ? "" : input.replace("</" + tag, "< /" + tag).replace("<" + tag, "< " + tag);
+    /**
+     * 외부에서 온 문자열(사용자 입력·게시글·문서)을 프롬프트에 넣기 전에 반드시 거친다 (프롬프트 인젝션 완화).
+     * 특정 태그 이름을 찾아 바꾸면 대소문자·공백·다른 태그로 우회되므로, 꺾쇠를 전부 전각 문자로 바꿔
+     * 태그를 만들 재료 자체를 없앤다. 저장하는 원문은 바꾸지 않고 프롬프트에 넣는 사본만 바꾼다.
+     */
+    static String untrusted(String input) {
+        return input == null ? "" : input.replace('<', '＜').replace('>', '＞');
+    }
+
+    /** 태그 속성값용: 따옴표로 속성을 빠져나가거나 줄을 바꾸지 못하게 한다 */
+    static String attribute(String input) {
+        return untrusted(input).replace('"', '\'').replaceAll("\\R", " ");
     }
 }

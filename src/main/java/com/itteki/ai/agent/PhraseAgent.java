@@ -49,7 +49,7 @@ public class PhraseAgent {
         LlmRequest request = new LlmRequest(
                 AgentType.PHRASE,
                 List.of(new LlmRequest.SystemBlock(promptLoader.system(PROMPT), true)),
-                "<situation>\n" + Schemas.neutralize(situation, "situation") + "\n</situation>",
+                "<situation>\n" + Schemas.untrusted(situation) + "\n</situation>",
                 SCHEMA,
                 properties.maxTokens().phrase());
         return executor.execute(userId, request, Output.class, PhraseAgent::valid);

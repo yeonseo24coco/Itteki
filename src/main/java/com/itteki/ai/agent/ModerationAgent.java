@@ -50,13 +50,13 @@ public class ModerationAgent {
     public AiResult<Output> judge(String targetLabel, String title, String content, List<String> reasons) {
         StringBuilder user = new StringBuilder("<reasons>\n");
         for (String reason : reasons) {
-            user.append("- ").append(Schemas.neutralize(reason, "reasons")).append('\n');
+            user.append("- ").append(Schemas.untrusted(reason)).append('\n');
         }
         user.append("</reasons>\n<content type=\"").append(targetLabel).append("\">\n");
         if (title != null) {
-            user.append("제목: ").append(Schemas.neutralize(title, "content")).append('\n');
+            user.append("제목: ").append(Schemas.untrusted(title)).append('\n');
         }
-        user.append(Schemas.neutralize(content, "content")).append("\n</content>");
+        user.append(Schemas.untrusted(content)).append("\n</content>");
 
         LlmRequest request = new LlmRequest(
                 AgentType.MODERATION,

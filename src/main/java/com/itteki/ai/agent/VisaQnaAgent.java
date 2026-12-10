@@ -49,7 +49,7 @@ public class VisaQnaAgent {
                 AgentType.VISA_QNA,
                 List.of(new LlmRequest.SystemBlock(promptLoader.system(PROMPT), true),
                         new LlmRequest.SystemBlock(sourceBlock(visaNames, sources), true)),
-                "<question>\n" + Schemas.neutralize(question, "question") + "\n</question>",
+                "<question>\n" + Schemas.untrusted(question) + "\n</question>",
                 SCHEMA,
                 properties.maxTokens().qna());
         return executor.execute(userId, request, Output.class,
@@ -58,11 +58,11 @@ public class VisaQnaAgent {
     }
 
     static String sourceBlock(String visaNames, List<Source> sources) {
-        StringBuilder sb = new StringBuilder("[공식 문서] 대상 비자: ").append(visaNames).append('\n');
+        StringBuilder sb = new StringBuilder("[공식 문서] 대상 비자: ").append(Schemas.attribute(visaNames)).append('\n');
         for (Source source : sources) {
             sb.append("<source id=\"").append(source.id()).append("\" title=\"")
-                    .append(source.title().replace("\"", "'")).append("\">\n")
-                    .append(Schemas.neutralize(source.content(), "source").strip())
+                    .append(Schemas.attribute(source.title())).append("\">\n")
+                    .append(Schemas.untrusted(source.content()).strip())
                     .append("\n</source>\n");
         }
         return sb.toString();

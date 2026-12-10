@@ -45,12 +45,12 @@ public class WritingReviewAgent {
     }
 
     public AiResult<Output> review(Long userId, String writingTypeLabel, String visaName, String content) {
-        String visa = visaName == null ? "" : " visa=\"" + visaName.replace("\"", "'") + "\"";
+        String visa = visaName == null ? "" : " visa=\"" + Schemas.attribute(visaName) + "\"";
         LlmRequest request = new LlmRequest(
                 AgentType.WRITING_REVIEW,
                 List.of(new LlmRequest.SystemBlock(promptLoader.system(PROMPT), true)),
                 "<writing type=\"" + writingTypeLabel + "\"" + visa + ">\n"
-                        + Schemas.neutralize(content, "writing") + "\n</writing>",
+                        + Schemas.untrusted(content) + "\n</writing>",
                 SCHEMA,
                 properties.maxTokens().writing());
         return executor.execute(userId, request, Output.class,
