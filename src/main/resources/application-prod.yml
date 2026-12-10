@@ -23,9 +23,9 @@ server:
   # 리버스 프록시(TLS 종료) 뒤에서 X-Forwarded-* 로 실제 scheme·host를 인식한다 (Origin 검사·Secure 쿠키)
   forward-headers-strategy: native
 
-visamate:
+itteki:
   ai:
-    mode: ${VISAMATE_AI_MODE:anthropic}   # ANTHROPIC_API_KEY 필요. 없으면 AI 요청은 503 AI_UNAVAILABLE
+    mode: ${ITTEKI_AI_MODE:anthropic}   # ANTHROPIC_API_KEY 필요. 없으면 AI 요청은 503 AI_UNAVAILABLE
   security:
     allowed-origins: ${ALLOWED_ORIGINS:}
     hsts: true

@@ -1,4 +1,4 @@
-# VisaMate 개발 노트
+# Itteki 개발 노트
 
 > 이 문서는 개발하며 쌓은 상세 규칙·API·설계 메모입니다. 프로젝트 소개와 실행 방법은 [README](../README.md)를 보세요.
 
@@ -16,7 +16,7 @@
 | 언어 | Java 17 |
 | 프레임워크 | Spring Boot 3.x, Spring Data JPA, Spring Security |
 | 화면 | React + TypeScript (Vite, React Router), `frontend/` |
-| DB | MySQL 8 (운영), H2 (로컬·테스트) |
+| DB | MariaDB, H2 (기본 로컬·테스트) |
 | AI | Claude Haiku 5.5 (`claude-haiku-5-5`), 공식 Java SDK `com.anthropic:anthropic-java` — `ai` 패키지 안에서만 호출 |
 | 빌드 | Gradle |
 
@@ -121,7 +121,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 시스템 호출이라 `ai_call_log.user = null`, 사용자 한도 대신 시스템 일일 한도(`moderation-daily-limit`, 기본 200)를 넘으면 건너뛴다(로그만). max_tokens 300.
 
 **관리자 통계** — `AiStatsService#getDailyStats(LocalDate)` → `AiDailyStats { date, calls, successCalls, systemCalls, input/output/cacheRead/cacheCreation 토큰, estimatedCostUsd, byAgent[{agentType, calls}] }`.
-집계 쿼리 2번. 예상 비용은 `visamate.ai.pricing.*`(USD/100만 토큰, 기본 Haiku 5.5: 입력 0.10, 출력 0.50, 캐시 읽기 0.01, 캐시 쓰기 0.125)로 계산하고 가짜(fake) 호출은 뺀다.
+집계 쿼리 2번. 예상 비용은 `itteki.ai.pricing.*`(USD/100만 토큰, 기본 Haiku 5.5: 입력 0.10, 출력 0.50, 캐시 읽기 0.01, 캐시 쓰기 0.125)로 계산하고 가짜(fake) 호출은 뺀다.
 
 **비용 장치**
 
@@ -138,10 +138,10 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 
 **키 설정**
 
-- `visamate.ai.mode`(`VISAMATE_AI_MODE`): local·test 기본 `fake`, prod 기본 `anthropic`
+- `itteki.ai.mode`(`ITTEKI_AI_MODE`): local·test 기본 `fake`, prod 기본 `anthropic`
 - 키는 저장소·yml에 두지 않는다. `ANTHROPIC_API_KEY` 환경변수(없으면 SDK 기본 자격 증명 체인: `ant auth login` 프로필 등)
 - anthropic 모드인데 자격 증명이 없으면 기동 시 경고 로그, 요청은 503 `AI_UNAVAILABLE`
-- 로컬에서 실제 API로 확인하려면: `$env:VISAMATE_AI_MODE="anthropic"; $env:ANTHROPIC_API_KEY="..."` 후 `bootRun` (호출마다 과금)
+- 로컬에서 실제 API로 확인하려면: `$env:ITTEKI_AI_MODE="anthropic"; $env:ANTHROPIC_API_KEY="..."` 후 `bootRun` (호출마다 과금)
 - 운영 DB(`ddl-auto: validate`)에는 `ai_phrase_cache` 테이블, `ai_call_log`의 `usage_date`·`cache_read_tokens`·`cache_creation_tokens`·`attempts` 컬럼(+ 인덱스 `(user_id, usage_date)`), `chat_history.answerable` 컬럼을 먼저 추가해야 한다
 
 ## 커뮤니티 (M7)
@@ -169,7 +169,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 - **자동 숨김**: 서로 다른 사용자의 대기(PENDING) 신고가 3건(`CommunityPolicy.AUTO_HIDE_REPORT_THRESHOLD`)이 되면 글은 HIDDEN, 댓글은 `hidden=true`. 관리자가 RESTORE하면 그 신고들은 REJECTED라 다시 3건이 쌓여야 숨겨진다.
 - 신고 저장 뒤 `ReportCreatedEvent(reportId)` 발행 (지금은 리스너 없음 → 이후 ModerationAgent가 구독해 `aiSummary`를 채운다).
 - 조회수·좋아요·댓글 수는 벌크 update 쿼리로 증감(동시 요청 갱신 손실 방지). 목록·댓글은 작성자 fetch join으로 쿼리 수 일정.
-- 로컬 데모: `demo@visamate.test`(일반), `admin@visamate.test`(관리자)와 `[샘플]` 글·댓글이 서버 시작 시 생성된다(local 프로필 전용). 비밀번호는 저장소에 없다 — 환경변수 `DEMO_USER_PASSWORD`/`DEMO_ADMIN_PASSWORD`로 지정하거나, 지정하지 않으면 서버를 켤 때마다 무작위로 만들어 **로컬 콘솔 로그에만** 한 번 출력한다.
+- 로컬 데모: `demo@itteki.test`(일반), `admin@itteki.test`(관리자)와 `[샘플]` 글·댓글이 서버 시작 시 생성된다(local 프로필 전용). 비밀번호는 저장소에 없다 — 환경변수 `DEMO_USER_PASSWORD`/`DEMO_ADMIN_PASSWORD`로 지정하거나, 지정하지 않으면 서버를 켤 때마다 무작위로 만들어 **로컬 콘솔 로그에만** 한 번 출력한다.
 - 운영 DB(`ddl-auto: validate`)에는 `post.edited_at` 컬럼과 `comments.hidden` 컬럼(boolean, not null, 기본 false)을 먼저 추가해야 한다.
 
 ## 홈 화면
@@ -185,7 +185,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 | GET | `/api/home/exchange-rate` | `{ currency: "JPY", unit: 100, krw, baseDate, source: "한국수출입은행", sample }` |
 
 **뉴스** — 네이버 검색 API 뉴스(`GET https://openapi.naver.com/v1/search/news.json`, 헤더 `X-Naver-Client-Id`·`X-Naver-Client-Secret`, `sort=date`, `display=10`)를
-`visamate.home.news.keywords`(기본: 일본 비자 / 워킹홀리데이 일본 / 일본 입국 / 엔화 환율)마다 부른 뒤 링크 기준 중복 제거 → 최신순 6개.
+`itteki.home.news.keywords`(기본: 일본 비자 / 워킹홀리데이 일본 / 일본 입국 / 엔화 환율)마다 부른 뒤 링크 기준 중복 제거 → 최신순 6개.
 
 - 제목의 `<b>` 등 태그 제거 + HTML 엔티티 디코드. **본문 요약(description)은 읽지도 내보내지도 않는다**(저작권 — 제목·링크·날짜만)
 - 링크는 `originallink`(언론사 원문) 우선, 없거나 http/https가 아니면 `link`(네이버 뉴스). 둘 다 아니면 기사 제외. `source`는 링크 도메인(`www.` 제외)
@@ -215,7 +215,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 네이버 개발자 센터 애플리케이션(사용 API: 검색). 하루 25,000회 | `[샘플]` 기사 4개(`https://example.com/...`), `sample: true` |
 | `EXIM_AUTH_KEY` | 한국수출입은행 Open API 인증키. 하루 1,000회 | 100엔 = 900.00원 샘플, `sample: true` |
 
-`visamate.home.news.enabled` / `visamate.home.exchange.enabled`를 `false`로 두면 키가 있어도 샘플 모드다(테스트는 이 방식 + `MockRestServiceServer`로 외부 호출 없이 검증).
+`itteki.home.news.enabled` / `itteki.home.exchange.enabled`를 `false`로 두면 키가 있어도 샘플 모드다(테스트는 이 방식 + `MockRestServiceServer`로 외부 호출 없이 검증).
 로컬에서 실제 API 확인: `$env:NAVER_CLIENT_ID="..."; $env:NAVER_CLIENT_SECRET="..."; $env:EXIM_AUTH_KEY="..."` 후 `bootRun` → 시작 로그 "홈 뉴스: 네이버 뉴스 검색 API" 확인.
 
 ## 관리자 데이터 관리 (공식 문서·비자 규칙)
@@ -251,7 +251,7 @@ JWT(무상태) — Spring Security OAuth2 Resource Server(Nimbus, HS256). 세션
 ## 패키지 구조
 
 ```
-com.visamate
+com.itteki
 ├─ global/        config, exception, response, entity
 ├─ user/ visa/ task/ document/ phrase/ tip/
 ├─ community/ notification/ source/ admin/
@@ -292,7 +292,7 @@ frontend/src
 | M6 AI | 비자 Q&A, 첨삭, 일본어 문장 생성 | 완료 — Claude Haiku 5.5, 로컬은 가짜 응답 모드 |
 | M7 커뮤니티 | 글·댓글·좋아요·신고, AI 신고 판별 | 완료 |
 | 추가 | 관리자 콘솔(대시보드·신고·공식 문서·비자 규칙·변경 이력), 홈 화면(뉴스·환율) | 완료 |
-| M8 배포 | MySQL·운영 설정·CI/CD | 미완 |
+| M8 배포 | MariaDB·운영 설정·CI/CD | 미완 |
 
 ## 취업 비자·입사일 기준일
 
@@ -307,7 +307,7 @@ ALTER TABLE user_visa ADD COLUMN start_date DATE NULL;
 
 ## 공식 기한/권장 일정 · 출처 필드 (M2)
 
-- `task_template.due_rule_official`: 기한 규칙(기준일+일수)이 공식 근거가 있는 기한이면 true, VisaMate가 권장하는 일정이면 false(기한 규칙이 없는 템플릿도 false). 타임라인 응답(`UserTaskResponse`)과 관리자 할 일 템플릿 API에 `dueRuleOfficial`로 노출된다.
+- `task_template.due_rule_official`: 기한 규칙(기준일+일수)이 공식 근거가 있는 기한이면 true, Itteki가 권장하는 일정이면 false(기한 규칙이 없는 템플릿도 false). 타임라인 응답(`UserTaskResponse`)과 관리자 할 일 템플릿 API에 `dueRuleOfficial`로 노출된다.
 - `task_template.source_url`: 그 할 일의 근거가 되는 공식 페이지(http/https, ≤500자, null 허용). 응답에는 `sourceUrl`로 나온다.
 - 시드(`SampleDataLoader`)는 `docs/research/`의 "확인됨" 값만 단정하고, "부분 확인"은 설명에 "(공식 원문 확인 필요)", "확인 불가"는 넣지 않는다. 기존 로컬 DB는 이미 데이터가 있으면 건너뛰므로 새 시드를 보려면 DB를 비워야 한다.
 - 운영 DB(`ddl-auto: validate`)에는 아래 컬럼을 먼저 추가해야 한다.

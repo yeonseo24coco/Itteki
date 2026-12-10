@@ -4,7 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'com.visamate'
+group = 'com.itteki'
 version = '0.0.1-SNAPSHOT'
 
 java {
@@ -36,7 +36,7 @@ dependencies {
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
-    runtimeOnly 'com.mysql:mysql-connector-j'
+    runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
     runtimeOnly 'com.h2database:h2'
 
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
@@ -50,7 +50,7 @@ tasks.named('test') {
     useJUnitPlatform()
     // 테스트는 항상 H2 메모리 DB. 로컬 .env(MariaDB 등)가 있어도 실제 DB를 건드리지 않게 환경 변수로 고정한다
     // (OS 환경 변수가 .env보다 우선).
-    environment 'DB_URL', 'jdbc:h2:mem:visamate-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE'
+    environment 'DB_URL', 'jdbc:h2:mem:itteki-test;MODE=MySQL;DATABASE_TO_LOWER=TRUE'
     environment 'DB_USERNAME', 'sa'
     environment 'DB_PASSWORD', ''
 }

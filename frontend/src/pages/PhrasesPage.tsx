@@ -13,7 +13,7 @@ import { ChevronRight, SpeakerIcon, StarIcon } from '../components/Icons';
 import Mei from '../components/Mei';
 import { useJapaneseSpeech } from '../hooks/useJapaneseSpeech';
 
-const READING_KEY = 'visamate.phrases.showReading';
+const READING_KEY = 'itteki.phrases.showReading';
 
 function loadShowReading() {
   try {

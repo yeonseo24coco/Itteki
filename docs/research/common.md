@@ -101,7 +101,7 @@
 | To all foreigners entering Japan: Guidance for new entrants | https://www.moj.go.jp/isa/support/guidance/index.html | ISA | 열지 못함(403), 존재만 검색 결과로 확인 |
 | 査証申請案内 | https://www.kr.emb-japan.go.jp/itpr_ja/visa_application.html | 주한일본대사관 | 열지 못함(403) |
 
-## VisaMate 데이터에 넣을 후보
+## Itteki 데이터에 넣을 후보
 
 ### A. 공관 → 관할 (공식 문구 기준)
 | 공관 | 지역(enum) | 근거/신뢰도 |

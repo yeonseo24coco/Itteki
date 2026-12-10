@@ -25,7 +25,7 @@ function Star({ x, y, r, color = BLUE }: { x: number; y: number; r: number; colo
 }
 
 /**
- * VisaMate 마스코트 메이 — 하늘색 외곽선의 말랑한 찹쌀떡 친구.
+ * Itteki 마스코트 메이 — 하늘색 외곽선의 말랑한 찹쌀떡 친구.
  * 외부 이미지 없이 인라인 SVG로 그린다.
  */
 export default function Mei({ mood = 'happy', size = 120, sparkles = false, label, className }: Props) {

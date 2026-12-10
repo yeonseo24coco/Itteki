@@ -50,7 +50,7 @@ export default function AdminLayout() {
       <aside className="admin-sidebar" id="admin-sidebar" aria-label="관리자 메뉴">
         <div className="admin-brand">
           <Link to="/admin" className="admin-logo">
-            VisaMate <span>관리자</span>
+            Itteki <span>관리자</span>
           </Link>
           <button type="button" className="admin-icon-btn admin-close" aria-label="메뉴 닫기" onClick={() => setMenuOpen(false)}>
             <CloseIcon size={22} />
@@ -90,7 +90,7 @@ export default function AdminLayout() {
             <MenuIcon size={22} />
           </button>
           <Link to="/admin" className="admin-logo admin-topbar-logo">
-            VisaMate <span>관리자</span>
+            Itteki <span>관리자</span>
           </Link>
           <span className="admin-user">
             <span className="admin-role">ADMIN</span>

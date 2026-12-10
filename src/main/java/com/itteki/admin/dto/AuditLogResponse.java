@@ -1,0 +1,20 @@
+package com.itteki.admin.dto;
+
+import com.itteki.admin.entity.AdminAuditLog;
+import com.itteki.admin.entity.AuditAction;
+import com.itteki.admin.entity.AuditTargetType;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record AuditLogResponse(Long id, String adminNickname, AuditAction action, AuditTargetType targetType,
+                               Long targetId, String summary, LocalDateTime createdAt) {
+
+    public static AuditLogResponse from(AdminAuditLog log) {
+        return new AuditLogResponse(log.getId(), log.getAdmin().getNickname(), log.getAction(), log.getTargetType(),
+                log.getTargetId(), log.getSummary(), log.getCreatedAt());
+    }
+
+    public record Page(List<AuditLogResponse> items, boolean hasNext) {
+    }
+}

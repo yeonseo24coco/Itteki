@@ -1,4 +1,4 @@
-# VisaMate ERD
+# Itteki ERD
 
 모든 테이블은 `id`(BIGINT, AUTO_INCREMENT)와 `created_at`, `updated_at`(BaseTimeEntity)을 가진다. 아래 다이어그램에서는 생략했다.
 Enum 컬럼은 문자열(`EnumType.STRING`)로 저장한다.

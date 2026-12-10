@@ -1,6 +1,6 @@
 spring:
   application:
-    name: visamate
+    name: itteki
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   jpa:
@@ -28,12 +28,12 @@ server:
     whitelabel:
       enabled: false
 
-visamate:
+itteki:
   ai:
     # fake: API 호출 없이 가짜 응답 (local·test 기본) / anthropic: Claude API (prod 기본)
     # API 키는 여기 두지 않는다. anthropic 모드는 ANTHROPIC_API_KEY 환경변수(또는 SDK 기본 자격 증명)만 쓴다.
-    mode: ${VISAMATE_AI_MODE:fake}
-    model: ${VISAMATE_AI_MODEL:claude-haiku-5-5}
+    mode: ${ITTEKI_AI_MODE:fake}
+    model: ${ITTEKI_AI_MODEL:claude-haiku-5-5}
     effort: low                 # Haiku 5.5 기본은 medium → 비용 절감을 위해 low 명시
     daily-limit-per-user: 20    # 사용자별 하루(Asia/Seoul) 호출 수. 문장 생성 캐시 적중은 차감 안 함
     timeout-seconds: 30         # 재시도는 SDK 기본(2회)
@@ -87,7 +87,7 @@ visamate:
     jwt:
       # Base64 인코딩된 256bit(32바이트) 이상의 HS256 키. 값이 없으면 기동 실패 (local 프로필만 개발용 기본값 있음)
       secret: ${JWT_SECRET:}
-      issuer: visamate
+      issuer: itteki
       access-token-ttl: 15m
       refresh-token-ttl: 14d
     refresh-cookie:

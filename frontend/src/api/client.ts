@@ -111,7 +111,7 @@ export function refreshSession(): Promise<AuthSession> {
       try {
         const session =
           typeof navigator !== 'undefined' && navigator.locks
-            ? await navigator.locks.request('visamate-auth-refresh', run)
+            ? await navigator.locks.request('itteki-auth-refresh', run)
             : await run();
         accessToken = session.accessToken;
         return session;

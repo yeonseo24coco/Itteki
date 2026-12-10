@@ -1,11 +1,11 @@
-# VisaMate 🇯🇵
+# Itteki 🇯🇵
 
 > 일본 비자(워킹홀리데이·유학·취업 등)를 준비하는 한국인을 위한 **신청 → 출국 → 정착 → 귀국** 올인원 도우미.
 > 비자를 등록하면 **할 일·서류·마감일**을 자동으로 만들어 주고, AI 도우미와 커뮤니티가 함께합니다.
 
 ![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-150%20passing-brightgreen)
 
-![VisaMate 홈](docs/images/landing.jpg)
+![Itteki 홈](docs/images/landing.jpg)
 
 ## 화면
 
@@ -54,7 +54,7 @@ flowchart LR
     B[브라우저<br/>React SPA] -->|REST · JWT| C[Controller<br/>/api/**]
     C --> S[Service<br/>도메인 로직]
     S --> R[Repository<br/>Spring Data JPA]
-    R --> D[(MySQL 8<br/>H2 로컬·테스트)]
+    R --> D[(MariaDB<br/>H2 기본·테스트)]
     S -. 이벤트 .-> S
     S --> AI[ai 모듈<br/>Claude Haiku 5.5]
     S --> H[home 모듈<br/>네이버 뉴스 · 수출입은행]
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | 백엔드 | Java 17, Spring Boot 3.5, Spring Data JPA(Hibernate), Spring Security(OAuth2 Resource Server) |
 | 프론트엔드 | React 19, TypeScript, Vite, React Router 7 |
-| DB | MySQL 8(운영), H2(로컬·테스트) |
+| DB | MariaDB, H2(기본 로컬·테스트) |
 | 인증 | JWT(HS256) — access 15분(메모리) + refresh 14일(httpOnly 쿠키, 회전·재사용 감지) |
 | AI | Claude Haiku 5.5, 공식 `anthropic-java` SDK (`ai` 패키지 안에서만 호출) |
 | 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 150개 |
@@ -87,7 +87,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-- 서버가 뜨면 **데모 계정**(`demo@visamate.test`, 관리자 `admin@visamate.test`)과 샘플 데이터가 자동으로 만들어집니다. 비밀번호는 저장소에 없고, 서버를 켤 때마다 무작위로 만들어 **콘솔 로그에만** 출력됩니다(`Local demo account ready: ...`). 고정하려면 `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` 환경변수를 지정하세요.
+- 서버가 뜨면 **데모 계정**(`demo@itteki.test`, 관리자 `admin@itteki.test`)과 샘플 데이터가 자동으로 만들어집니다. 비밀번호는 저장소에 없고, 서버를 켤 때마다 무작위로 만들어 **콘솔 로그에만** 출력됩니다(`Local demo account ready: ...`). 고정하려면 `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` 환경변수를 지정하세요.
 - 외부 API 키 없이도 동작합니다 — AI는 **가짜 응답 모드**, 뉴스·환율은 **샘플 표시**입니다.
 
 ```bash
@@ -106,10 +106,10 @@ cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
 | 변수 | 용도 | 없을 때 |
 |---|---|---|
 | `JWT_SECRET` | JWT 서명 키(Base64, 32바이트 이상) | 로컬: 임시 키 자동 생성 / **운영: 기동 실패** |
-| `ANTHROPIC_API_KEY`, `VISAMATE_AI_MODE=anthropic` | 실제 Claude 호출 | 로컬은 가짜 응답 |
+| `ANTHROPIC_API_KEY`, `ITTEKI_AI_MODE=anthropic` | 실제 Claude 호출 | 로컬은 가짜 응답 |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 홈 뉴스 | `[샘플]` 뉴스 |
 | `EXIM_AUTH_KEY` | 엔화 환율 | 샘플 환율 |
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | 운영 MySQL | 로컬은 H2 |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | MariaDB 접속 정보 | 비우면 로컬은 H2 |
 | `ADMIN_EMAIL` | 운영 최초 관리자 승격(가입된 계정) | — |
 | `ALLOWED_ORIGINS` | 다른 출처에서 프론트를 서비스할 때만 | 같은 출처 |
 
@@ -124,8 +124,8 @@ cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
 ## 프로젝트 구조
 
 ```
-visamate/
-├─ src/main/java/com/visamate/
+itteki/
+├─ src/main/java/com/itteki/
 │  ├─ global/      설정·예외·공통 응답·보안(JWT)·초기 데이터(local 전용)
 │  ├─ user/ visa/ task/ document/ phrase/ tip/        핵심 도메인
 │  ├─ notification/ community/ source/ admin/          알림·커뮤니티·공식 문서·관리자
@@ -142,7 +142,7 @@ visamate/
 ## 현재 상태와 한계
 
 - **비자 규칙은 공식 출처로 조사한 값을 반영했습니다(2026-12-09 확인).** 워킹홀리데이·유학·취업 비자의 공관 관할(세종은 공식 열거에 없어 관할 미정), 워킹홀리데이 2026년 접수 기간, 서류 목록, 입국 후 절차 기한, 공식 문서(AI 답변 근거)가 대상입니다. 값마다 출처 URL과 신뢰도는 [`docs/research/`](docs/research/)에 있습니다.
-- **공식 기한과 권장 일정을 구분합니다.** 할 일 템플릿의 `dueRuleOfficial`이 true면 공식 근거가 있는 기한(전입신고 14일 이내 등), false면 VisaMate가 권장하는 일정(출국 N일 전 준비 등)입니다. 공식 기한에는 `sourceUrl`(공식 페이지)이 붙습니다.
+- **공식 기한과 권장 일정을 구분합니다.** 할 일 템플릿의 `dueRuleOfficial`이 true면 공식 근거가 있는 기한(전입신고 14일 이내 등), false면 Itteki가 권장하는 일정(출국 N일 전 준비 등)입니다. 공식 기한에는 `sourceUrl`(공식 페이지)이 붙습니다.
 - 공식 원문을 확인하지 못한 항목(대사관 서류 원문, 자금 기준, 병역 서류, 2027년 접수 일정, 탈퇴일시금 기산점, 취업 비자 급여·학력 기준 등)은 데이터에 단정해서 넣지 않았거나 설명에 "공식 원문 확인 필요"로 표시했습니다. 목록은 `docs/research/`의 "불확실·추가 확인 필요"를 참고하세요. 정책은 바뀔 수 있어 운영 전 다시 확인해야 합니다.
 - ⚠️ **일본어 표현·꿀팁·커뮤니티 샘플 글·뉴스·환율은 아직 `[샘플]` 예시 데이터입니다.**
 - 실제 AI 호출·뉴스·환율은 키를 설정하기 전까지 가짜/샘플 모드입니다.

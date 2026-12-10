@@ -20,7 +20,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <strong className="site-footer-logo">VisaMate</strong>
+          <strong className="site-footer-logo">Itteki</strong>
           <p>일본 비자 준비를 할 일·서류·마감일로 챙겨 주는 도우미</p>
         </div>
         <nav className="site-footer-links" aria-label="바로가기">
@@ -32,7 +32,7 @@ export default function SiteFooter() {
         </nav>
         <p className="site-footer-note">서비스의 비자 정보는 참고용이에요. 중요한 내용은 공식 안내를 꼭 확인하세요.</p>
         <div className="site-footer-bottom">
-          <span>© 2026 VisaMate</span>
+          <span>© 2026 Itteki</span>
           {adminLink && (
             <Link to={adminLink.to} className="site-footer-admin">
               {adminLink.label}

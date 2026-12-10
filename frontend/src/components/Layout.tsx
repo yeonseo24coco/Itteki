@@ -59,8 +59,8 @@ export default function Layout({ children }: { children?: ReactNode }) {
       </a>
       <header className="app-header">
         <div className="app-header-inner">
-          <Link to="/" className="logo" aria-label="VisaMate 홈">
-            VisaMate
+          <Link to="/" className="logo" aria-label="Itteki 홈">
+            Itteki
           </Link>
           <nav className="top-nav" aria-label="주요 메뉴">
             <NavLink to="/" end className={navClass}>

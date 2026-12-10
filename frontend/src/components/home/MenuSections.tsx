@@ -18,7 +18,7 @@ export function ShortcutGrid() {
   return (
     <section className="card hm-card hm-shortcuts" aria-labelledby="hm-shortcuts-title">
       <h2 id="hm-shortcuts-title" className="section-title">
-        VisaMate 알차게 이용하기
+        Itteki 알차게 이용하기
       </h2>
       <ul className="hm-shortcut-grid">
         {MENU.map((m) => (
@@ -42,7 +42,7 @@ export function MenuList() {
   return (
     <section className="card menu-card" aria-labelledby="menu-title">
       <h2 id="menu-title" className="section-title">
-        VisaMate 알차게 이용하기
+        Itteki 알차게 이용하기
       </h2>
       <ul className="menu-list">
         {MENU.map((m) => (
@@ -96,7 +96,7 @@ export function GuestFeatures() {
   return (
     <section className="hm-features" aria-labelledby="hm-features-title">
       <div className="hm-features-head">
-        <p className="eyebrow">VisaMate로 할 수 있는 일</p>
+        <p className="eyebrow">Itteki로 할 수 있는 일</p>
         <h2 id="hm-features-title" className="headline sm">
           복잡한 준비, <em>네 가지</em>로 끝내요
         </h2>

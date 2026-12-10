@@ -54,7 +54,7 @@ function GuestHome({ checking }: { checking: boolean }) {
 
       <div className="home-grid">
         <div className="guest-left">
-          <section className="card hero-card" aria-label="VisaMate 소개">
+          <section className="card hero-card" aria-label="Itteki 소개">
             <p className="eyebrow">신청부터 일본 정착까지</p>
             <h2 className="card-title">할 일·서류·마감일을 메이가 정리해 드려요</h2>
             <div className="hero-art">
