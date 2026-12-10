@@ -140,13 +140,13 @@ export function NewsCard() {
   const { state, reload } = useSection(fetchHomeNews);
 
   let body;
-  if (state.status === 'loading') body = <Skeleton lines={6} label="한·일 뉴스" />;
+  if (state.status === 'loading') body = <Skeleton lines={4} label="한·일 뉴스" />;
   else if (state.status === 'error') body = <SectionError what="뉴스" onRetry={reload} />;
   else if (state.data.items.length === 0) body = <p className="hm-note">아직 새 소식이 없어요.</p>;
   else {
     body = (
       <ul className="hm-news-list">
-        {state.data.items.slice(0, 6).map((n, i) => {
+        {state.data.items.slice(0, 3).map((n, i) => {
           const inner = (
             <>
               <span className="hm-news-title">{n.title}</span>

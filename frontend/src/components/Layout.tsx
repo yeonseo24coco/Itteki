@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { NotificationProvider } from '../notifications/NotificationContext';
+import ErrorBoundary from './ErrorBoundary';
 import { CommunityIcon, HomeIcon, PhraseIcon, ShieldIcon, TimelineIcon, UserIcon } from './Icons';
 import NotificationBell from './NotificationBell';
 import SiteFooter from './SiteFooter';
@@ -43,6 +44,7 @@ function TabBar() {
 export default function Layout({ children }: { children?: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleLogout() {
     await logout();
@@ -60,7 +62,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
       <header className="app-header">
         <div className="app-header-inner">
           <Link to="/" className="logo" aria-label="Itteki 홈">
-            Itteki
+            Itteki<span className="logo-dot">.</span>
           </Link>
           <nav className="top-nav" aria-label="주요 메뉴">
             <NavLink to="/" end className={navClass}>
@@ -91,7 +93,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
             {user ? (
               <>
                 {user.role === 'ADMIN' && (
-                  <Link to="/admin" className="header-admin desktop-only">
+                  <Link to="/admin" className="header-admin desktop-only" aria-label="관리자 콘솔" title="관리자 콘솔">
                     <ShieldIcon size={18} />
                     <span>관리자 콘솔</span>
                   </Link>
@@ -118,7 +120,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
         </div>
       </header>
       <main id="main" className="main">
-        {children ?? <Outlet />}
+        <ErrorBoundary resetKey={location.key}>{children ?? <Outlet />}</ErrorBoundary>
       </main>
       <SiteFooter />
       </div>

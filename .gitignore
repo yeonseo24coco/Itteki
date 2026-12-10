@@ -57,3 +57,6 @@ src/main/resources/static/
 
 # 로컬 MariaDB 설정 스크립트(비밀번호 포함)
 .mariadb-setup.local.sql
+
+# 예약 작업이 써 두는 워킹홀리데이 접수 일정 (기동 시 DB로 가져옴)
+data/wh-schedule.local.json

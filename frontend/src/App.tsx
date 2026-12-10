@@ -28,6 +28,13 @@ import SignupPage from './pages/SignupPage';
 import TimelinePage from './pages/TimelinePage';
 import VisaRegisterPage from './pages/VisaRegisterPage';
 
+/** 개발 모드에서만: 오류 화면을 눈으로 확인하는 경로. 프로덕션 빌드에서는 제거된다 */
+const ErrorPreview = import.meta.env.DEV
+  ? function ErrorPreview(): never {
+      throw new Error('오류 화면 미리보기');
+    }
+  : null;
+
 export default function App() {
   return (
     <Routes>
@@ -51,6 +58,7 @@ export default function App() {
           <Route path="community/:id" element={<CommunityPostPage />} />
           <Route path="community/:id/edit" element={<CommunityEditPage />} />
         </Route>
+        {ErrorPreview && <Route path="__error-preview" element={<ErrorPreview />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       {/* 관리자 콘솔: 사용자 헤더·탭바 없이 별도 레이아웃. ADMIN이 아니면(비로그인 포함) 404 */}
@@ -64,7 +72,7 @@ export default function App() {
         <Route path="visa-rules/:id" element={<AdminVisaRuleDetailPage />} />
         <Route path="offices" element={<AdminOfficesPage />} />
         <Route path="audit" element={<AdminAuditPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<NotFoundPage homeTo="/admin" homeLabel="관리자 홈으로" />} />
       </Route>
     </Routes>
   );

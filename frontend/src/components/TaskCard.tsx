@@ -18,7 +18,7 @@ interface Props {
   phraseCount?: number;
 }
 
-/** 마감 뱃지: 지남 빨강, 7일 이내 노랑, 그 외 파랑, 완료 초록 (daysLeft는 서버 계산값) */
+/** 마감 뱃지: 지남 빨강, 7일 이내 노랑, 그 외 살구색, 완료 초록 (daysLeft는 서버 계산값) */
 export function DueBadge({ task }: { task: UserTask }) {
   if (task.status === 'DONE') return <span className="badge done">완료</span>;
   if (task.status === 'SKIPPED') return <span className="badge muted-badge">건너뜀</span>;

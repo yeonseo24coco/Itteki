@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import './admin.css';
+import ErrorBoundary from './ErrorBoundary';
 import { CloseIcon, DashboardIcon, DocIcon, ExitIcon, FlagIcon, HistoryIcon, LogoutIcon, MapPinIcon, MenuIcon, RulesIcon } from './Icons';
 
 const MENU = [
@@ -98,7 +99,9 @@ export default function AdminLayout() {
           </span>
         </header>
         <main id="admin-main" className="admin-main">
-          <Outlet />
+          <ErrorBoundary resetKey={location.key} homeHref="/admin">
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

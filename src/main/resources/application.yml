@@ -75,6 +75,9 @@ itteki:
       cache-ttl: 6h
       failure-retry: 10m
       timeout: 4s
+  application-period-import:
+    # 예약 작업이 써 두는 워홀 접수 일정 JSON. local 프로필에서 기동 시 없는 회차만 추가한다. 비우면 끔
+    path: data/wh-schedule.local.json
   upload:
     dir: ${UPLOAD_DIR:./uploads}
   security:

@@ -25,7 +25,7 @@ export function SectionError({ what, onRetry }: { what: string; onRetry: () => v
   );
 }
 
-/** 카드 머리: 파란 eyebrow + 굵은 제목 (+ 오른쪽 보조 요소) */
+/** 카드 머리: 포인트색 eyebrow + 굵은 제목 (+ 오른쪽 보조 요소) */
 export function CardHead({ id, eyebrow, title, aside }: { id: string; eyebrow: string; title: ReactNode; aside?: ReactNode }) {
   return (
     <div className="hm-head">

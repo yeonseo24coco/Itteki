@@ -19,7 +19,7 @@ const TARGET_TYPES: { value: string; label: string }[] = [
 ];
 const TYPE_LABEL = Object.fromEntries(TARGET_TYPES.map((t) => [t.value, t.label]));
 
-/** 동작 뱃지 색: 생성 파랑, 수정 기본, 삭제·비활성 빨강, 반영 노랑 */
+/** 동작 뱃지 색: 생성 살구색, 수정 기본, 삭제·비활성 빨강, 반영 노랑 */
 function actionBadge(action: string) {
   const a = action.toUpperCase();
   if (/DELETE|DEACTIVATE|HIDE/.test(a)) return 'danger';

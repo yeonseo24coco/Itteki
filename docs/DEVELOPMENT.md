@@ -316,3 +316,12 @@ ALTER TABLE user_visa ADD COLUMN start_date DATE NULL;
 ALTER TABLE task_template ADD COLUMN due_rule_official BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE task_template ADD COLUMN source_url VARCHAR(500) NULL;
 ```
+
+## 워킹홀리데이 접수 일정 가져오기
+
+- local 프로필에서 서버가 뜬 직후(`SampleDataLoader` 이후) `data/wh-schedule.local.json`이 있으면 `ApplicationPeriodImporter`가 읽는다. 경로는 `itteki.application-period-import.path`(비우면 끔). 파일은 git에 올리지 않는다.
+- 형식: `{"checkedAt":"2026-12-14T10:04:00+09:00","sourceUrl":"https://www.kr.emb-japan.go.jp/...","periods":[{"year":2027,"round":1,"startDate":"2027-01-18","endDate":"2027-01-22"}]}`
+- `JP_WORKING_HOLIDAY`에 없는 (year, round)만 추가한다. 기존 행은 수정·삭제하지 않으므로, 일정이 바뀌면 관리자 콘솔에서 고친다. 관리자가 지운 회차는 파일에 남아 있으면 다음 기동 때 다시 추가된다.
+- 검증: https + 호스트 `www.kr.emb-japan.go.jp`, 파일 64KB 이하, 항목 8개 이하, year는 올해~+2, round 1~4, startDate ≤ endDate, startDate 연도는 year 또는 year-1, 기간 31일 이내. 틀린 항목은 WARN 후 건너뛰고, 파일이 잘못돼도 기동은 실패하지 않는다.
+- 호스트 검증은 파일에 적힌 주소만 확인하는 것이라 날짜가 맞다는 보장은 아니다. 추가된 행의 note대로 공식 페이지와 대조한다.
+- 서버를 켠 뒤 파일이 바뀌면 다음 기동 때 반영된다.

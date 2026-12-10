@@ -1,27 +1,33 @@
 # Itteki 🇯🇵
 
+**いってきます(다녀오겠습니다)** — 일본으로 떠나는 길을 한 장의 탑승권처럼.
+
 > 일본 비자(워킹홀리데이·유학·취업 등)를 준비하는 한국인을 위한 **신청 → 출국 → 정착 → 귀국** 올인원 도우미.
 > 비자를 등록하면 **할 일·서류·마감일**을 자동으로 만들어 주고, AI 도우미와 커뮤니티가 함께합니다.
 
-![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-150%20passing-brightgreen)
+![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6) ![Tests](https://img.shields.io/badge/tests-174%20passing-brightgreen)
 
-![Itteki 홈](docs/images/landing.jpg)
+![Itteki 첫 화면](docs/images/landing.jpg)
 
 ## 화면
 
-| 홈 (D-day · 이번 주 할 일 · 오늘의 일본어) | 타임라인 · 서류 체크리스트 |
+| 홈 (남은 날 · 탑승권 · 서류 도장) | 모바일 홈 |
 |---|---|
-| ![홈](docs/images/home.jpg) | ![타임라인](docs/images/timeline.jpg) |
+| ![홈](docs/images/home.jpg) | <img src="docs/images/home-mobile.jpg" alt="모바일 홈" width="260"> |
 
-| 상황별 일본어 표현 | AI 비자 Q&A (근거 문서 + 출처) |
+| 타임라인 (공식 기한 / 권장 일정) | 상황별 일본어 표현 |
 |---|---|
-| ![일본어 표현](docs/images/phrases.jpg) | ![AI Q&A](docs/images/ai-qna.jpg) |
+| ![타임라인](docs/images/timeline.jpg) | ![일본어 표현](docs/images/phrases.jpg) |
 
-| 커뮤니티 | 관리자 대시보드 |
+| AI 비자 Q&A (근거 문서 + 출처) | 커뮤니티 |
 |---|---|
-| ![커뮤니티](docs/images/community.jpg) | ![관리자 대시보드](docs/images/admin-dashboard.jpg) |
+| ![AI Q&A](docs/images/ai-qna.jpg) | ![커뮤니티](docs/images/community.jpg) |
 
-> 비자 규칙·서류·공식 문서는 공식 출처로 조사한 값이지만, 일본어 표현·꿀팁·커뮤니티 글·뉴스·환율은 **개발용 샘플**입니다. 아래 [현재 상태](#현재-상태와-한계)를 참고하세요.
+| 관리자 대시보드 | 비자 규칙 편집 |
+|---|---|
+| ![관리자 대시보드](docs/images/admin-dashboard.jpg) | ![비자 규칙](docs/images/admin-rules.jpg) |
+
+> 비자 규칙·서류·공식 문서는 공식 출처로 조사한 값이지만, 일본어 표현·꿀팁·커뮤니티 글·뉴스는 **개발용 샘플**입니다. 아래 [현재 상태](#현재-상태와-한계)를 참고하세요.
 
 ## 주요 기능
 
@@ -39,7 +45,9 @@
 
 **관리자 콘솔**: 대시보드(가입자·AI 사용량·추정 비용), 신고 처리, 공식 문서·비자 규칙(할 일·서류·접수 기간·공관) 편집, **기존 사용자에게 수동 반영**(영향 미리보기), 변경 이력.
 
-**홈 화면**: D-day, 이번 주 할 일, 오늘의 일본어, 한·일 뉴스(네이버 뉴스 검색 API), 엔화 환율(한국수출입은행), 커뮤니티 인기글.
+**홈 화면 (일본 여행 컨셉)**: 출국까지 남은 날, **탑승권**(비자·출국일·현재 단계·다음 할 일), 준비한 서류에 `済`가 찍히는 **서류 도장**, 오늘의 일본어, 엔화 환율(한국수출입은행), 한·일 뉴스, 커뮤니티 인기글.
+
+**그 밖에**: 404·화면 오류 페이지, 워킹홀리데이 접수 일정 파일(`data/wh-schedule.local.json`)을 서버 시작 시 없는 회차만 가져오기.
 
 ## 설계 포인트
 
@@ -70,7 +78,7 @@ flowchart LR
 | DB | MariaDB, H2(기본 로컬·테스트) |
 | 인증 | JWT(HS256) — access 15분(메모리) + refresh 14일(httpOnly 쿠키, 회전·재사용 감지) |
 | AI | Claude Haiku 5.5, 공식 `anthropic-java` SDK (`ai` 패키지 안에서만 호출) |
-| 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 150개 |
+| 테스트 | JUnit 5, MockMvc, `@DataJpaTest` — 174개 |
 | 빌드 | Gradle 8 (Wrapper 포함) |
 
 ## 빠른 시작
@@ -87,15 +95,17 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-- 서버가 뜨면 **데모 계정**(`demo@itteki.test`, 관리자 `admin@itteki.test`)과 샘플 데이터가 자동으로 만들어집니다. 비밀번호는 저장소에 없고, 서버를 켤 때마다 무작위로 만들어 **콘솔 로그에만** 출력됩니다(`Local demo account ready: ...`). 고정하려면 `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` 환경변수를 지정하세요.
+- 서버가 뜨면 **데모 계정**(`demo@itteki.test`, 관리자 `admin@itteki.test`)과 샘플 데이터가 자동으로 만들어집니다. 비밀번호는 저장소에 없고, 계정을 만들 때 무작위로 정해 콘솔 로그와 `.demo-credentials.local` 파일(git 제외)에 남깁니다. H2는 서버를 켤 때마다, MariaDB는 처음 만들 때 한 번 정해집니다. 고정하려면 `DEMO_USER_PASSWORD`, `DEMO_ADMIN_PASSWORD` 환경변수를 지정하세요.
 - 외부 API 키 없이도 동작합니다 — AI는 **가짜 응답 모드**, 뉴스·환율은 **샘플 표시**입니다.
 
 ```bash
-./gradlew test                       # 백엔드 테스트 150개
+./gradlew test                       # 백엔드 테스트 174개
 cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
 ```
 
 **배포 빌드**(React 결과물을 jar에 포함): `cd frontend && npm run build` → `./gradlew bootJar`
+
+**MariaDB로 실행하기**: DB와 계정을 만든 뒤 `.env`에 `DB_URL=jdbc:mariadb://localhost:3306/itteki`, `DB_USERNAME`, `DB_PASSWORD`를 넣고 서버를 재시작합니다. 비워 두면 H2로 실행됩니다.
 
 ## 환경변수
 
@@ -107,7 +117,7 @@ cd frontend && npm run build         # 타입 검사 + 프로덕션 빌드
 |---|---|---|
 | `JWT_SECRET` | JWT 서명 키(Base64, 32바이트 이상) | 로컬: 임시 키 자동 생성 / **운영: 기동 실패** |
 | `ANTHROPIC_API_KEY`, `ITTEKI_AI_MODE=anthropic` | 실제 Claude 호출 | 로컬은 가짜 응답 |
-| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 홈 뉴스 | `[샘플]` 뉴스 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 홈 뉴스 (아래 한계 참고) | `[샘플]` 뉴스 |
 | `EXIM_AUTH_KEY` | 엔화 환율 | 샘플 환율 |
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | MariaDB 접속 정보 | 비우면 로컬은 H2 |
 | `ADMIN_EMAIL` | 운영 최초 관리자 승격(가입된 계정) | — |
@@ -144,8 +154,9 @@ itteki/
 - **비자 규칙은 공식 출처로 조사한 값을 반영했습니다(2026-12-09 확인).** 워킹홀리데이·유학·취업 비자의 공관 관할(세종은 공식 열거에 없어 관할 미정), 워킹홀리데이 2026년 접수 기간, 서류 목록, 입국 후 절차 기한, 공식 문서(AI 답변 근거)가 대상입니다. 값마다 출처 URL과 신뢰도는 [`docs/research/`](docs/research/)에 있습니다.
 - **공식 기한과 권장 일정을 구분합니다.** 할 일 템플릿의 `dueRuleOfficial`이 true면 공식 근거가 있는 기한(전입신고 14일 이내 등), false면 Itteki가 권장하는 일정(출국 N일 전 준비 등)입니다. 공식 기한에는 `sourceUrl`(공식 페이지)이 붙습니다.
 - 공식 원문을 확인하지 못한 항목(대사관 서류 원문, 자금 기준, 병역 서류, 2027년 접수 일정, 탈퇴일시금 기산점, 취업 비자 급여·학력 기준 등)은 데이터에 단정해서 넣지 않았거나 설명에 "공식 원문 확인 필요"로 표시했습니다. 목록은 `docs/research/`의 "불확실·추가 확인 필요"를 참고하세요. 정책은 바뀔 수 있어 운영 전 다시 확인해야 합니다.
-- ⚠️ **일본어 표현·꿀팁·커뮤니티 샘플 글·뉴스·환율은 아직 `[샘플]` 예시 데이터입니다.**
-- 실제 AI 호출·뉴스·환율은 키를 설정하기 전까지 가짜/샘플 모드입니다.
+- ⚠️ **일본어 표현·꿀팁·커뮤니티 샘플 글·뉴스는 아직 `[샘플]` 예시 데이터입니다.**
+- 실제 AI 호출과 환율은 키를 설정하면 동작하고, 없으면 가짜 응답·샘플 환율입니다.
+- **뉴스 연동은 수정이 필요합니다.** 네이버 검색 API가 NAVER API HUB(네이버 클라우드)로 옮겨져, 현재 코드(`openapi.naver.com`)는 새로 발급한 키로 동작하지 않습니다.
 - 알림은 홈페이지(인앱) 알림만 구현했고, 메일 발송은 채널 구조만 열어 두었습니다.
 - 파일 업로드(서류 스캔본), 배포 파이프라인(Docker·CI)은 아직 없습니다.
 

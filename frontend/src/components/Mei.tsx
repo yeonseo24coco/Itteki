@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export type MeiMood = 'happy' | 'cheer' | 'worried' | 'sleepy';
+export type MeiMood = 'happy' | 'cheer' | 'worried' | 'sleepy' | 'sad';
 
 interface Props {
   mood?: MeiMood;
@@ -13,19 +13,19 @@ interface Props {
   className?: string;
 }
 
-const BLUE = '#2F6BFF';
-const INK = '#1B1D22';
+const LINE = '#3B4C74';
+const INK = '#1D2A44';
 const BLUSH = '#FFB8CB';
-const SKY = '#DDEBFF';
+const SOFT = '#E4E9F2';
 
-function Star({ x, y, r, color = BLUE }: { x: number; y: number; r: number; color?: string }) {
+function Star({ x, y, r, color = LINE }: { x: number; y: number; r: number; color?: string }) {
   // 네 갈래 반짝이
   const d = `M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z`;
   return <path d={d} fill={color} />;
 }
 
 /**
- * Itteki 마스코트 메이 — 하늘색 외곽선의 말랑한 찹쌀떡 친구.
+ * Itteki 마스코트 메이 — 남색 외곽선의 말랑한 찹쌀떡 친구.
  * 외부 이미지 없이 인라인 SVG로 그린다.
  */
 export default function Mei({ mood = 'happy', size = 120, sparkles = false, label, className }: Props) {
@@ -47,18 +47,18 @@ export default function Mei({ mood = 'happy', size = 120, sparkles = false, labe
           <Star x={14} y={30} r={6} />
           <Star x={104} y={22} r={4.5} color="#FFC800" />
           <Star x={108} y={64} r={3.5} />
-          <circle cx={22} cy={52} r={2} fill="#9CC2FF" />
-          <circle cx={96} cy={40} r={2.2} fill="#9CC2FF" />
+          <circle cx={22} cy={52} r={2} fill="#B9C6DA" />
+          <circle cx={96} cy={40} r={2.2} fill="#B9C6DA" />
           <circle cx={8} cy={70} r={1.6} fill="#FFC800" />
         </g>
       )}
 
       {/* 바닥 그림자 */}
-      <ellipse cx={60} cy={107} rx={33} ry={5.5} fill={SKY} />
+      <ellipse cx={60} cy={107} rx={33} ry={5.5} fill={SOFT} />
 
       {/* 두 팔 올림 (몸 뒤에 그려 어깨가 자연스럽게 묻히도록) */}
       {mood === 'cheer' && (
-        <g stroke={BLUE} strokeWidth={3} strokeLinecap="round" fill="#fff">
+        <g stroke={LINE} strokeWidth={3} strokeLinecap="round" fill="#fff">
           <path d="M28 72 Q16 62 15 48" fill="none" />
           <circle cx={15} cy={45} r={4.5} />
           <path d="M92 72 Q104 62 105 48" fill="none" />
@@ -70,7 +70,7 @@ export default function Mei({ mood = 'happy', size = 120, sparkles = false, labe
       <path
         d="M19 80 C19 48 37 30 60 30 C83 30 101 48 101 80 C101 96 85 103 60 103 C35 103 19 96 19 80 Z"
         fill="#fff"
-        stroke={BLUE}
+        stroke={LINE}
         strokeWidth={3}
         strokeLinejoin="round"
       />
@@ -78,12 +78,12 @@ export default function Mei({ mood = 'happy', size = 120, sparkles = false, labe
       <path
         d="M60 31 C56 22 62 15 67 18 C71 21 67 26 63 23"
         fill="none"
-        stroke={BLUE}
+        stroke={LINE}
         strokeWidth={3}
         strokeLinecap="round"
       />
       {/* 몸통 하이라이트 */}
-      <path d="M34 54 Q38 44 46 40" fill="none" stroke={SKY} strokeWidth={4} strokeLinecap="round" />
+      <path d="M34 54 Q38 44 46 40" fill="none" stroke={SOFT} strokeWidth={4} strokeLinecap="round" />
 
       {/* 볼터치 */}
       <ellipse cx={39} cy={80} rx={6.5} ry={3.8} fill={BLUSH} />
@@ -109,8 +109,8 @@ export default function Mei({ mood = 'happy', size = 120, sparkles = false, labe
         </g>
       )}
 
-      {/* 눈썹 (걱정) */}
-      {mood === 'worried' && (
+      {/* 눈썹 (걱정·시무룩) */}
+      {(mood === 'worried' || mood === 'sad') && (
         <g stroke={INK} strokeWidth={2.4} strokeLinecap="round">
           <path d="M42 61 L52 57" />
           <path d="M78 61 L68 57" />
@@ -133,12 +133,20 @@ export default function Mei({ mood = 'happy', size = 120, sparkles = false, labe
       )}
       {mood === 'sleepy' && <ellipse cx={60} cy={81} rx={3} ry={2.4} fill={INK} />}
 
+      {/* 시무룩: 처진 입과 눈물 */}
+      {mood === 'sad' && (
+        <g>
+          <path d="M53 83 Q60 76 67 83" fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M43 75 C46 79 46 83 43 83 C40 83 40 79 43 75 Z" fill="#9CC2FF" />
+        </g>
+      )}
+
       {/* 땀방울 (걱정) */}
       {mood === 'worried' && <path d="M90 46 C95 53 95 58 90 58 C85 58 85 53 90 46 Z" fill="#9CC2FF" />}
 
       {/* z (졸림) */}
       {mood === 'sleepy' && (
-        <g fill="none" stroke={BLUE} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke={LINE} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
           <path d="M86 22 H95 L86 31 H95" />
           <path d="M101 10 H107 L101 16 H107" strokeWidth={2} />
         </g>
